@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neural Finance Intelligence — Neural Nexus AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: { 950: '#071124', 900: '#0c1c3b', 800: '#132954', 700: '#1c3b75' },
+            royal: { 500: '#2563eb', 600: '#1d4ed8' },
+            cyanx: { 400: '#22d3ee', 500: '#06b6d4', 600: '#0891b2' },
+            goldx: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 999px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.55); }
+    .card-hover { transition: transform .16s ease, box-shadow .16s ease; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.16); }
+    .fade-in { animation: fadeIn .22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .nav-active { background: linear-gradient(90deg, rgba(37,99,235,0.92), rgba(6,182,212,0.78)); color: #ffffff !important; box-shadow: 0 4px 14px -4px rgba(6,182,212,0.45); }
+    .kpi-stripe-blue { border-top: 4px solid #2563eb; }
+    .kpi-stripe-cyan { border-top: 4px solid #06b6d4; }
+    .kpi-stripe-emerald { border-top: 4px solid #10b981; }
+    .kpi-stripe-violet { border-top: 4px solid #8b5cf6; }
+    .kpi-stripe-amber { border-top: 4px solid #f59e0b; }
+    .kpi-stripe-rose { border-top: 4px solid #f43f5e; }
+    .kpi-stripe-indigo { border-top: 4px solid #6366f1; }
+    .kpi-stripe-teal { border-top: 4px solid #14b8a6; }
+    .kpi-stripe-pink { border-top: 4px solid #ec4899; }
+    .kpi-stripe-sky { border-top: 4px solid #0ea5e9; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 antialiased overflow-x-hidden">
+
+  <div id="app" class="flex min-h-screen">
+    <!-- Mobile backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-950/60 z-40 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-navy-900 text-slate-100 flex flex-col border-r border-navy-700/70 transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div class="px-4 py-4 border-b border-navy-700/70 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-royal-500 via-cyanx-500 to-goldx-400 flex items-center justify-center shadow-lg shrink-0">
+            <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm tracking-tight text-white truncate">NEURAL FINANCE AI</div>
+            <div class="text-[11px] font-medium text-cyanx-400 truncate">by Neural Nexus AI</div>
+          </div>
+        </div>
+        <button class="lg:hidden p-1.5 rounded-lg hover:bg-navy-800 text-slate-300" onclick="toggleSidebar(false)" aria-label="Close sidebar">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Quick search in sidebar -->
+      <div class="px-3 pt-3 pb-2">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+          <input id="navSearch" type="text" placeholder="Filter 22 modules..." oninput="renderSidebar()" class="w-full pl-9 pr-3 py-2 text-xs rounded-lg bg-navy-800 border border-navy-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyanx-400" />
+        </div>
+      </div>
+
+      <!-- Expandable Sidebar Sections -->
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto scrollbar-thin px-2.5 pb-4 space-y-1.5"></nav>
+
+      <div class="p-3 border-t border-navy-700/70 bg-navy-950/60">
+        <div class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg bg-navy-800/80 border border-navy-700/60">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-cyanx-500 flex items-center justify-center text-navy-950 font-bold text-xs shrink-0" id="userAvatar">AN</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-white truncate" id="userNameLabel">Aarav Nair</div>
+            <div class="text-[10px] text-amber-300 font-medium truncate" id="userRoleLabel">Role: Financial Analyst</div>
+          </div>
+          <button onclick="navigate('settings')" class="p-1 text-slate-400 hover:text-white" title="Settings">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 bg-white/90 dark:bg-navy-900/90 backdrop-blur border-b border-slate-200 dark:border-navy-700/80 px-4 lg:px-6 py-3">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-3 min-w-0">
+            <button class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-200" onclick="toggleSidebar(true)" aria-label="Open menu">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 id="pageTitle" class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white truncate">Executive Dashboard</h1>
+                <span id="demoBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-300/60">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Synthetic Demo Data
+                </span>
+              </div>
+              <p id="pageSubtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate">Consolidated financial intelligence across statements, risk, cash flow & AI insights.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <select id="currencySelect" onchange="changeCurrency(this.value)" aria-label="Currency" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-royal-500">
+              <option value="INR">INR (₹ Cr)</option>
+              <option value="USD">USD ($ M)</option>
+              <option value="EUR">EUR (€ M)</option>
+            </select>
+            <button onclick="navigate('ai-assistant')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-royal-500 to-cyanx-500 text-white shadow hover:opacity-95">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Ask AI
+            </button>
+            <button onclick="toggleTheme()" id="themeBtn" class="p-2 rounded-lg bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-navy-700" title="Toggle light/dark mode">
+              <i data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main id="mainContent" class="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto space-y-5 fade-in"></main>
+
+      <!-- Footer -->
+      <footer class="px-6 py-3 border-t border-slate-200 dark:border-navy-800 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2">
+        <span><strong>NEURAL FINANCE INTELLIGENCE</strong> · Neural Nexus AI — <em>Learn Finance. Master AI. Build Financial Intelligence Systems.</em></span>
+        <span>Interactive client-side simulation • Calculations are deterministic • Predictions are illustrative estimates</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- In-page Modal -->
+  <div id="modalOverlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[70] hidden items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-navy-700 flex items-center justify-between">
+        <h3 id="modalTitle" class="font-bold text-slate-900 dark:text-white text-base">Details</h3>
+        <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="modalBody" class="p-5 text-sm text-slate-700 dark:text-slate-200 max-h-[70vh] overflow-y-auto scrollbar-thin"></div>
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-navy-700 flex justify-end gap-2 bg-slate-50 dark:bg-navy-950/50">
+        <button onclick="closeModal()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-royal-500 text-white hover:bg-royal-600">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE, PERSISTENCE & NAVIGATION CONFIG (22 MODULES)
+    // =========================================================================
+    const NAV_GROUPS = [
+      {
+        id: 'core', label: 'Core Intelligence', color: 'text-cyanx-400', items: [
+          { id: 'dashboard', num: 1, title: 'Executive Dashboard', icon: 'layout-dashboard', subtitle: 'KPIs, cash flow, profitability, debt, risk alerts & AI insights.' },
+          { id: 'ai-assistant', num: 2, title: 'AI Financial Assistant', icon: 'bot', subtitle: 'Conversational financial analysis separating facts, Python-style math, AI notes & assumptions.' },
+          { id: 'statements', num: 3, title: 'Financial Statement Analysis', icon: 'file-spreadsheet', subtitle: 'Balance Sheet, P&L, Cash Flow, line-item editing & 16 deterministic ratios.' },
+          { id: 'investment', num: 4, title: 'Investment Research', icon: 'trending-up', subtitle: 'Equity profiles, peers, DCF valuation, WACC & Bull/Base/Bear scenarios.' }
+        ]
+      },
+      {
+        id: 'calc_bank', label: 'Banking & Portfolio', color: 'text-emerald-400', items: [
+          { id: 'calculator', num: 5, title: 'Financial Calculator', icon: 'calculator', subtitle: 'Banking, Investment & Corporate Finance laboratory with formulas & charts.' },
+          { id: 'loan-emi', num: 6, title: 'Loan & EMI Intelligence', icon: 'landmark', subtitle: 'EMI breakdown, prepayment savings, eligibility & amortization schedule.' },
+          { id: 'portfolio', num: 7, title: 'Portfolio Intelligence', icon: 'pie-chart', subtitle: 'Asset allocation, sector weights, CAGR, risk metrics & rebalancing simulator.' },
+          { id: 'analytics', num: 8, title: 'Financial Analytics', icon: 'bar-chart-3', subtitle: 'Power BI-style interactive dashboards with drill-downs, filters & variance.' },
+          { id: 'banking', num: 9, title: 'Banking Intelligence', icon: 'building-2', subtitle: 'Loan portfolio health, NPA analytics, NIM & borrower segmentation.' }
+        ]
+      },
+      {
+        id: 'risk_ai', label: 'Risk, ML & Forecasting', color: 'text-amber-300', items: [
+          { id: 'credit-risk', num: 10, title: 'Credit Risk Analysis', icon: 'shield-alert', subtitle: 'Borrower scorecard, PD/LGD/EL computation & rating tiers (human review required).' },
+          { id: 'fraud', num: 11, title: 'Fraud Detection', icon: 'radar', subtitle: 'Rule-based & anomaly transaction scoring with investigation workflow.' },
+          { id: 'forecasting', num: 12, title: 'Financial Forecasting', icon: 'line-chart', subtitle: 'Revenue, expense, cash flow & default projections with confidence bands.' }
+        ]
+      },
+      {
+        id: 'rag_agents', label: 'Docs, RAG & Agents', color: 'text-violet-300', items: [
+          { id: 'documents', num: 13, title: 'Financial Document Intelligence', icon: 'scan-text', subtitle: 'Multi-format ingestion preview, OCR status, entity extraction & page citations.' },
+          { id: 'rag', num: 14, title: 'Financial RAG Assistant', icon: 'database-zap', subtitle: 'Hybrid BM25 + semantic retrieval simulation with reranking & verified citations.' },
+          { id: 'agents', num: 15, title: 'AI Financial Agents', icon: 'network', subtitle: '10-agent LangGraph-style orchestrator with execution logs & human-in-the-loop.' },
+          { id: 'automation', num: 16, title: 'Workflow Automation', icon: 'workflow', subtitle: 'n8n-style automated financial pipelines with status & approval gates.' },
+          { id: 'reports', num: 17, title: 'Report Generator', icon: 'file-text', subtitle: 'Executive templates, formula tables, source links & CSV/HTML/print export.' }
+        ]
+      },
+      {
+        id: 'platform', label: 'Data, Learning & Gov', color: 'text-rose-300', items: [
+          { id: 'data-mgmt', num: 18, title: 'Data Management', icon: 'hard-drive', subtitle: 'Upload CSV/JSON, inspect schema, toggle or clear synthetic demo datasets.' },
+          { id: 'learning', num: 19, title: 'Learning Centre', icon: 'graduation-cap', subtitle: '16-week Neural Nexus AI certification, 12 modules, quizzes & 4 capstones.' },
+          { id: 'security', num: 20, title: 'Security & Audit', icon: 'lock', subtitle: 'RBAC, encryption status, DPDP/regulatory checklist, redaction & audit logs.' },
+          { id: 'admin', num: 21, title: 'Administration', icon: 'user-cog', subtitle: 'Manage users, instructors, students, AI models, agent configs & usage metrics.' },
+          { id: 'settings', num: 22, title: 'Settings', icon: 'sliders-horizontal', subtitle: 'Theme, currency, demo mode, API configuration & preferences.' }
+        ]
+      }
+    ];
+
+    const ALL_NAV = NAV_GROUPS.flatMap(g => g.items);
+
+    const DEMO_DATA = {
+      company: 'Aether Tech Industries Ltd. (Synthetic Demo)',
+      years: ['FY2023', 'FY2024', 'FY2025'],
+      months: ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'],
+      monthlyRev: [38, 41, 44, 42, 47, 51, 53, 55, 58, 61, 59, 64],
+      monthlyExp: [29, 30, 32, 31, 34, 36, 37, 38, 40, 42, 41, 43],
+      monthlyBudget: [36, 39, 42, 43, 45, 49, 51, 54, 56, 59, 60, 62],
+      statements: {
+        FY2023: { revenue: 462, cogs: 268, opex: 98, depreciation: 24, interest: 14, tax: 15, cash: 58, receivables: 64, inventory: 49, currentAssets: 192, fixedAssets: 348, currentLiab: 108, totalDebt: 165, totalLiab: 218, equity: 322, ocf: 79, capex: 44 },
+        FY2024: { revenue: 534, cogs: 301, opex: 109, depreciation: 27, interest: 13, tax: 22, cash: 74, receivables: 71, inventory: 52, currentAssets: 224, fixedAssets: 376, currentLiab: 118, totalDebt: 152, totalLiab: 214, equity: 386, ocf: 96, capex: 49 },
+        FY2025: { revenue: 613, cogs: 337, opex: 121, depreciation: 30, interest: 11, tax: 28, cash: 98, receivables: 78, inventory: 55, currentAssets: 261, fixedAssets: 412, currentLiab: 124, totalDebt: 138, totalLiab: 205, equity: 468, ocf: 122, capex: 52 }
+      },
+      portfolio: [
+        { ticker: 'AETHER', name: 'Aether Tech (Demo)', sector: 'Technology', value: 145, cost: 112, yield: 1.4, beta: 1.12, pe: 26.4, pb: 5.2, evEbitda: 16.8, color: '#2563eb' },
+        { ticker: 'INDUSFIN', name: 'IndusFin Bank (Demo)', sector: 'Banking', value: 110, cost: 92, yield: 2.1, beta: 0.98, pe: 14.2, pb: 2.3, evEbitda: 9.4, color: '#06b6d4' },
+        { ticker: 'SOLARIX', name: 'Solarix Energy (Demo)', sector: 'Renewables', value: 84, cost: 68, yield: 1.8, beta: 1.24, pe: 22.1, pb: 3.6, evEbitda: 13.5, color: '#10b981' },
+        { ticker: 'VITAHEL', name: 'VitaHealth Labs (Demo)', sector: 'Healthcare', value: 72, cost: 65, yield: 1.1, beta: 0.78, pe: 29.8, pb: 6.1, evEbitda: 18.2, color: '#8b5cf6' },
+        { ticker: 'GOVBOND', name: 'Sovereign Bond 2032 (Demo)', sector: 'Fixed Income', value: 64, cost: 62, yield: 7.1, beta: 0.15, pe: 0, pb: 0, evEbitda: 0, color: '#f59e0b' },
+        { ticker: 'GLDETF', name: 'Gold Reserve ETF (Demo)', sector: 'Commodity', value: 35, cost: 28, yield: 0, beta: 0.08, pe: 0, pb: 0, evEbitda: 0, color: '#ec4899' }
+      ],
+      loans: [
+        { id: 'LN-401', borrower: 'Vertex Logistics Pvt Ltd', segment: 'SME', amount: 42.5, rate: 10.4, dpd: 0, score: 785, status: 'Standard' },
+        { id: 'LN-402', borrower: 'Meridian Textiles Co', segment: 'Corporate', amount: 78.0, rate: 9.8, dpd: 32, score: 690, status: 'SMA-1' },
+        { id: 'LN-403', borrower: 'Nova Agro Foods', segment: 'Agri/SME', amount: 18.2, rate: 11.2, dpd: 96, score: 560, status: 'NPA - Substandard' },
+        { id: 'LN-404', borrower: 'Helios Cloud Systems', segment: 'Corporate', amount: 95.0, rate: 9.1, dpd: 0, score: 822, status: 'Standard' },
+        { id: 'LN-405', borrower: 'Kaveri Retail Chains', segment: 'Retail', amount: 26.4, rate: 12.1, dpd: 64, score: 625, status: 'SMA-2' },
+        { id: 'LN-406', borrower: 'Orion MedTech', segment: 'Healthcare', amount: 54.0, rate: 9.6, dpd: 0, score: 798, status: 'Standard' }
+      ],
+      transactions: [
+        { id: 'TXN-9081', date: '2026-12-28', party: 'Global Cloud Vendors Inc', amount: 14.8, type: 'Wire', risk: 12, flag: 'Clear', reason: 'Regular monthly SaaS invoice' },
+        { id: 'TXN-9082', date: '2026-12-28', party: 'Offshore Holdings Z-9', amount: 89.5, type: 'International', risk: 92, flag: 'High Risk', reason: 'Unusual jurisdiction + 4.8x amount spike' },
+        { id: 'TXN-9083', date: '2026-12-27', party: 'QuickPay Vendor 441', amount: 4.95, type: 'NEFT', risk: 74, flag: 'Review', reason: 'Split payment just below ₹5 Cr threshold' },
+        { id: 'TXN-9084', date: '2026-12-26', party: 'Payroll Disbursement', amount: 22.1, type: 'Batch ACH', risk: 6, flag: 'Clear', reason: 'Scheduled payroll cycle' },
+        { id: 'TXN-9085', date: '2026-12-25', party: 'Unknown Merchant #782', amount: 7.4, type: 'Card', risk: 86, flag: 'High Risk', reason: '02:41 AM holiday transaction, new device' },
+        { id: 'TXN-9086', date: '2026-12-24', party: 'Energy Utility Grid', amount: 3.6, type: 'Auto-debit', risk: 8, flag: 'Clear', reason: 'Verified recurring utility' }
+      ],
+      documents: [
+        { id: 'DOC-01', name: 'Aether_FY2025_Annual_Report.pdf', type: 'PDF', fy: 'FY2025', pages: 142, ocr: 'Not Needed', status: 'Indexed', entities: ['Aether Tech', 'Revenue: 613', 'PAT: 86', 'OCF: 122'] },
+        { id: 'DOC-02', name: 'Q4_FY2025_Balance_Sheet.xlsx', type: 'XLSX', fy: 'FY2025', pages: 6, ocr: 'Structured', status: 'Verified', entities: ['Assets: 673', 'Debt: 138', 'Equity: 468'] },
+        { id: 'DOC-03', name: 'Meridian_Scanned_Bank_Stmt.pdf', type: 'PDF (Scan)', fy: 'FY2025', pages: 18, ocr: 'Tesseract 98.1%', status: 'Needs Review', entities: ['Meridian Textiles', 'Avg Bal: 4.2', 'Bounce: 1'] },
+        { id: 'DOC-04', name: 'Credit_Risk_Policy_v4.docx', type: 'DOCX', fy: 'FY2026', pages: 28, ocr: 'Not Needed', status: 'Indexed', entities: ['NPA Threshold: 90 DPD', 'DSCR Min: 1.25x'] }
+      ],
+      ragChunks: [
+        { id: 'C-101', doc: 'Aether_FY2025_Annual_Report.pdf', page: 18, topic: 'revenue', text: 'Consolidated revenue from operations grew 14.8% YoY to 613 in FY2025, up from 534 in FY2024 and 462 in FY2023, led by enterprise cloud subscriptions.', score: 0.96 },
+        { id: 'C-102', doc: 'Aether_FY2025_Annual_Report.pdf', page: 44, topic: 'cash flow', text: 'Operating cash flow reached 122 in FY2025 (FY2024: 96; FY2023: 79), yielding free cash flow of 70 after capital expenditure of 52.', score: 0.94 },
+        { id: 'C-103', doc: 'Aether_FY2025_Annual_Report.pdf', page: 82, topic: 'risk', text: 'Management identified key risks including FX volatility (38% export revenue), semiconductor supply-chain lead times, and cyber-security compliance under evolving data protection norms.', score: 0.92 },
+        { id: 'C-104', doc: 'Q4_FY2025_Balance_Sheet.xlsx', page: 2, topic: 'debt', text: 'Total debt declined from 165 in FY2023 to 152 in FY2024 and 138 in FY2025, reducing the Debt-to-Equity ratio from 0.51x to 0.29x.', score: 0.95 }
+      ],
+      agents: [
+        { id: 1, name: 'Financial Research Agent', role: 'Equity & sector synthesis', tools: 'MarketData, FilingSearch', status: 'Ready', humanGate: false, color: 'blue' },
+        { id: 2, name: 'Statement Analysis Agent', role: 'Parse P&L, BS, Cash Flow', tools: 'OpenPyXL, TableParser', status: 'Completed', humanGate: false, color: 'cyan' },
+        { id: 3, name: 'Ratio Calculation Agent', role: 'Deterministic Python math', tools: 'RatioEngine, Validator', status: 'Completed', humanGate: false, color: 'emerald' },
+        { id: 4, name: 'Investment Research Agent', role: 'DCF & Bull/Base/Bear cases', tools: 'DCFModel, PeerComp', status: 'Ready', humanGate: true, color: 'violet' },
+        { id: 5, name: 'Credit Risk Agent', role: 'PD/LGD scoring & borrower audit', tools: 'CreditScorer, NPAQuery', status: 'Awaiting Approval', humanGate: true, color: 'amber' },
+        { id: 6, name: 'Fraud Detection Agent', role: 'Anomaly & split-payment alerts', tools: 'RuleEngine, IsolationForest', status: 'Monitoring', humanGate: true, color: 'rose' },
+        { id: 7, name: 'Financial Forecasting Agent', role: 'ARIMA/ETS projections', tools: 'TimeSeries, ScenarioSim', status: 'Ready', humanGate: false, color: 'indigo' },
+        { id: 8, name: 'Document Intelligence Agent', role: 'OCR, chunking & page refs', tools: 'PyMuPDF, Tesseract', status: 'Completed', humanGate: false, color: 'teal' },
+        { id: 9, name: 'Report Generation Agent', role: 'Executive summary & exports', tools: 'TemplateEngine, ChartBuilder', status: 'Ready', humanGate: false, color: 'sky' },
+        { id: 10, name: 'Verification Agent', role: 'Numerical & citation audit', tools: 'FactChecker, HallucinationGuard', status: 'Active', humanGate: false, color: 'pink' }
+      ],
+      workflows: [
+        { id: 'WF-1', name: 'Annual Report → Ratios → Executive Brief', trigger: 'PDF Upload', steps: ['Upload', 'Extract', 'Calc Ratios', 'Report'], status: 'Success', lastRun: '2026-12-29 14:12' },
+        { id: 'WF-2', name: 'Bank Statement → Categorise → Expense Analysis', trigger: 'CSV/XLSX', steps: ['Upload', 'Categorise', 'Flag Anomalies', 'Summary'], status: 'Success', lastRun: '2026-12-29 11:05' },
+        { id: 'WF-3', name: 'Monthly Close → Dashboard → Management Pack', trigger: 'Cron (1st)', steps: ['Ingest', 'Reconcile', 'Update KPIs', 'Pack'], status: 'Scheduled', lastRun: '2026-12-01 08:00' },
+        { id: 'WF-4', name: 'Document → RAG Indexing → Knowledge Assistant', trigger: 'Webhook', steps: ['Parse', 'Chunk', 'Embed', 'Index'], status: 'Success', lastRun: '2026-12-28 19:40' },
+        { id: 'WF-5', name: 'Credit Dataset → Model Score → Risk Summary', trigger: 'Manual', steps: ['Validate', 'Score PD', 'Human Gate', 'Memo'], status: 'Awaiting Approval', lastRun: '2026-12-28 16:22' },
+        { id: 'WF-6', name: 'Investment Research → Verify → Report', trigger: 'On-demand', steps: ['Fetch', 'DCF', 'Verify', 'Draft'], status: 'Idle', lastRun: '2026-12-26 10:15' }
+      ],
+      curriculum: [
+        { wk: 'W1', mod: 'Financial Fundamentals', done: true, score: 92 },
+        { wk: 'W2', mod: 'Financial Statements', done: true, score: 89 },
+        { wk: 'W3', mod: 'Investment Research', done: true, score: 94 },
+        { wk: 'W4', mod: 'Excel for Financial Intelligence', done: true, score: 88 },
+        { wk: 'W5–W6', mod: 'Python for Financial Data Science', done: true, score: 91 },
+        { wk: 'W7', mod: 'Power BI & Dashboards', done: true, score: 86 },
+        { wk: 'W8–W9', mod: 'Generative AI for Finance', done: false, score: null },
+        { wk: 'W10', mod: 'Financial RAG Systems', done: false, score: null },
+        { wk: 'W11', mod: 'AI Financial Agents (LangGraph)', done: false, score: null },
+        { wk: 'W12–W13', mod: 'Financial Machine Learning', done: false, score: null },
+        { wk: 'W14–W15', mod: 'APIs & Enterprise Deployment', done: false, score: null },
+        { wk: 'W16', mod: 'Financial Governance & Responsible AI', done: false, score: null }
+      ],
+      auditLogs: [
+        { ts: '2026-12-29 17:02', actor: 'Aarav Nair', role: 'Analyst', action: 'Exported FY2025 Ratio Analysis CSV', sev: 'Info' },
+        { ts: '2026-12-29 16:41', actor: 'Fraud Agent #6', role: 'System AI', action: 'Flagged TXN-9082 (Risk 92/100) for human review', sev: 'High' },
+        { ts: '2026-12-29 15:18', actor: 'Priya Menon', role: 'Instructor', action: 'Updated Week 10 RAG Rubric & Dataset', sev: 'Info' },
+        { ts: '2026-12-29 14:12', actor: 'Verification Agent #10', role: 'System AI', action: 'Verified 16/16 financial ratios against balance sheet', sev: 'Success' },
+        { ts: '2026-12-29 12:04', actor: 'Security Guard', role: 'Firewall', action: 'Blocked potential prompt-injection pattern in DOC-03 upload', sev: 'Warning' }
+      ],
+      users: [
+        { name: 'Aarav Nair', email: 'aarav.nair@neuralnexus.demo', role: 'Financial Analyst', status: 'Active', lastSeen: 'Now' },
+        { name: 'Priya Menon', email: 'priya.menon@neuralnexus.demo', role: 'Instructor', status: 'Active', lastSeen: '18m ago' },
+        { name: 'Rohan Verma', email: 'rohan.v@neuralnexus.demo', role: 'Admin', status: 'Active', lastSeen: '1h ago' },
+        { name: 'Meera Iyer', email: 'meera.iyer@neuralnexus.demo', role: 'Student (Cohort 4)', status: 'Active', lastSeen: '3h ago' },
+        { name: 'Vikram Singh', email: 'vikram.s@neuralnexus.demo', role: 'Banking Professional', status: 'Invited', lastSeen: '2d ago' }
+      ]
+    };
+
+    const CURRENCY = {
+      INR: { sym: '₹', unit: 'Cr', mult: 1 },
+      USD: { sym: '$', unit: 'M', mult: 1.2 },
+      EUR: { sym: '€', unit: 'M', mult: 1.1 }
+    };
+
+    let state = {
+      page: 'dashboard',
+      theme: 'light',
+      currency: 'INR',
+      useDemo: true,
+      selectedYear: 'FY2025',
+      selectedQuarter: 'ALL',
+      expandedGroups: { core: true, calc_bank: true, risk_ai: true, rag_agents: true, platform: true },
+      calcTab: 'banking',
+      statementEdits: JSON.parse(JSON.stringify(DEMO_DATA.statements)),
+      chat: [
+        {
+          role: 'assistant',
+          ts: '17:10',
+          summary: 'Welcome to the Neural Finance AI Assistant. Ask about financial performance, revenue trends, debt-to-equity, cash flow, or risks.',
+          blocks: [
+            { tag: 'Document Fact', color: 'blue', text: 'FY2025 revenue is 613 and Operating Cash Flow is 122 (Source: Aether_FY2025_Annual_Report.pdf, p.18 & p.44).' },
+            { tag: 'Deterministic Calc', color: 'emerald', text: 'FY2025 Net Profit = 613 - 337 - 121 - 30 - 11 - 28 = 86 (Net Margin: 14.03%).' },
+            { tag: 'Assumption / Note', color: 'amber', text: 'All figures are Synthetic Demo Data running locally in-browser without an external LLM.' }
+          ]
+        }
+      ],
+      ragResults: [],
+      quizAnswers: {},
+      agentRunLog: ['Orchestrator idle. Select a workflow or click "Run Full 10-Agent Pipeline".'],
+      customRows: []
+    };
+
+    try {
+      const savedTheme = localStorage.getItem('nfi_theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') state.theme = savedTheme;
+      const savedCur = localStorage.getItem('nfi_currency');
+      if (CURRENCY[savedCur]) state.currency = savedCur;
+    } catch (e) {}
+
+    let activeCharts = [];
+    function destroyCharts() {
+      activeCharts.forEach(c => { try { c.destroy(); } catch (e) {} });
+      activeCharts = [];
+    }
+    function makeChart(id, config) {
+      const el = document.getElementById(id);
+      if (!el || typeof Chart === 'undefined') return null;
+      const isDark = state.theme === 'dark';
+      const gridColor = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.07)';
+      const tickColor = isDark ? '#cbd5e1' : '#475569';
+      config.options = config.options || {};
+      config.options.responsive = true;
+      config.options.maintainAspectRatio = false;
+      config.options.plugins = config.options.plugins || {};
+      config.options.plugins.legend = Object.assign({ labels: { color: tickColor, font: { family: 'Inter', size: 11 } } }, config.options.plugins.legend || {});
+      if (config.type !== 'doughnut' && config.type !== 'pie' && config.type !== 'polarArea' && config.type !== 'radar') {
+        config.options.scales = config.options.scales || {};
+        config.options.scales.x = Object.assign({ grid: { display: false }, ticks: { color: tickColor, font: { size: 11 } } }, config.options.scales.x || {});
+        config.options.scales.y = Object.assign({ grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 } } }, config.options.scales.y || {});
+      }
+      const chart = new Chart(el, config);
+      activeCharts.push(chart);
+      return chart;
+    }
+
+    function fmtMoney(v, dec = 1) {
+      if (isNaN(v) || v === null) return '—';
+      const c = CURRENCY[state.currency];
+      return `${c.sym}${(v * c.mult).toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec })} ${c.unit}`;
+    }
+    function fmtRaw(v, dec = 2) {
+      if (!isFinite(v) || isNaN(v)) return '—';
+      return Number(v).toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function safeDiv(a, b) { return b ? a / b : 0; }
+    function escHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    function computeRatios(s, prev) {
+      const grossProfit = s.revenue - s.cogs;
+      const ebitda = grossProfit - s.opex;
+      const ebit = ebitda - s.depreciation;
+      const pbt = ebit - s.interest;
+      const pat = pbt - s.tax;
+      const totalAssets = s.currentAssets + s.fixedAssets;
+      const capitalEmployed = totalAssets - s.currentLiab;
+      const revGrowth = prev ? safeDiv(s.revenue - prev.revenue, prev.revenue) * 100 : 0;
+      const patPrev = prev ? (prev.revenue - prev.cogs - prev.opex - prev.depreciation - prev.interest - prev.tax) : 0;
+      const patGrowth = prev && patPrev ? safeDiv(pat - patPrev, patPrev) * 100 : 0;
+      return {
+        grossProfit, ebitda, ebit, pbt, pat, totalAssets, capitalEmployed,
+        fcf: s.ocf - s.capex,
+        currentRatio: safeDiv(s.currentAssets, s.currentLiab),
+        quickRatio: safeDiv(s.currentAssets - s.inventory, s.currentLiab),
+        cashRatio: safeDiv(s.cash, s.currentLiab),
+        grossMargin: safeDiv(grossProfit, s.revenue) * 100,
+        opMargin: safeDiv(ebit, s.revenue) * 100,
+        netMargin: safeDiv(pat, s.revenue) * 100,
+        roe: safeDiv(pat, s.equity) * 100,
+        roa: safeDiv(pat, totalAssets) * 100,
+        roce: safeDiv(ebit, capitalEmployed) * 100,
+        debtToEquity: safeDiv(s.totalDebt, s.equity),
+        debtRatio: safeDiv(s.totalLiab, totalAssets),
+        interestCoverage: safeDiv(ebit, s.interest),
+        assetTurnover: safeDiv(s.revenue, totalAssets),
+        inventoryTurnover: safeDiv(s.cogs, s.inventory),
+        receivablesTurnover: safeDiv(s.revenue, s.receivables),
+        revGrowth, patGrowth
+      };
+    }
+
+    function showToast(msg, type = 'info') {
+      const colors = {
+        info: 'bg-royal-500 text-white',
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-500 text-slate-950',
+        error: 'bg-rose-600 text-white'
+      };
+      const div = document.createElement('div');
+      div.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 fade-in ${colors[type] || colors.info}`;
+      div.textContent = msg;
+      document.getElementById('toastContainer').appendChild(div);
+      setTimeout(() => { div.remove(); }, 3400);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      const ov = document.getElementById('modalOverlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeModal() {
+      const ov = document.getElementById('modalOverlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    }
+
+    function downloadCSV(filename, rows) {
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filename}`, 'success');
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      const btn = document.getElementById('themeBtn');
+      if (btn) btn.innerHTML = `<i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('nfi_theme', state.theme); } catch (e) {}
+      applyTheme();
+      renderPage();
+    }
+    function changeCurrency(cur) {
+      state.currency = cur;
+      try { localStorage.setItem('nfi_currency', cur); } catch (e) {}
+      showToast(`Display currency switched to ${cur}`, 'info');
+      renderPage();
+    }
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      if (open) { sb.classList.remove('-translate-x-full'); bd.classList.remove('hidden'); }
+      else { sb.classList.add('-translate-x-full'); bd.classList.add('hidden'); }
+    }
+    function toggleGroup(id) {
+      state.expandedGroups[id] = !state.expandedGroups[id];
+      renderSidebar();
+    }
+
+    function renderSidebar() {
+      const q = (document.getElementById('navSearch')?.value || '').trim().toLowerCase();
+      const nav = document.getElementById('sidebarNav');
+      let html = '';
+      for (const g of NAV_GROUPS) {
+        const items = g.items.filter(i => !q || i.title.toLowerCase().includes(q) || String(i.num).includes(q));
+        if (!items.length) continue;
+        const expanded = q ? true : !!state.expandedGroups[g.id];
+        html += `<div class="rounded-xl bg-navy-800/40 overflow-hidden">
+          <button onclick="toggleGroup('${g.id}')" class="w-full px-2.5 py-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider ${g.color} hover:bg-navy-800/80">
+            <span>${g.label}</span>
+            <i data-lucide="${expanded ? 'chevron-down' : 'chevron-right'}" class="w-3.5 h-3.5"></i>
+          </button>
+          ${expanded ? `<div class="px-1.5 pb-1.5 space-y-0.5">${items.map(it => {
+            const active = state.page === it.id;
+            return `<button onclick="navigate('${it.id}')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs font-medium transition ${active ? 'nav-active' : 'text-slate-300 hover:bg-navy-800 hover:text-white'}">
+              <i data-lucide="${it.icon}" class="w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-slate-400'}"></i>
+              <span class="truncate flex-1">${it.title}</span>
+              <span class="text-[10px] opacity-60">${it.num}</span>
+            </button>`;
+          }).join('')}</div>` : ''}
+        </div>`;
+      }
+      nav.innerHTML = html || `<div class="p-4 text-xs text-slate-400 text-center">No modules match "${escHtml(q)}"</div>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function navigate(pageId) {
+      state.page = pageId;
+      toggleSidebar(false);
+      renderSidebar();
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // REUSABLE UI HELPERS
+    // =========================================================================
+    function cardClass(extra = '') {
+      return `bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-navy-700/80 shadow-sm ${extra}`;
+    }
+    function kpiCard(label, value, sub, stripe, icon, badgeColor = 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300') {
+      return `<div class="${cardClass('p-4 card-hover ' + stripe)}">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">${label}</p>
+            <p class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">${value}</p>
+          </div>
+          <div class="p-2 rounded-xl ${badgeColor}"><i data-lucide="${icon}" class="w-4 h-4"></i></div>
+        </div>
+        <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-2">${sub}</p>
+      </div>`;
+    }
+
+    function emptyDemoNotice() {
+      return `<div class="${cardClass('p-10 text-center')}">
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 mx-auto flex items-center justify-center mb-3">
+          <i data-lucide="database" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-bold text-base text-slate-900 dark:text-white">Synthetic Demo Data Removed</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">Restore the illustrative sample dataset or upload your own CSV/JSON file in Data Management to populate dashboards.</p>
+        <div class="mt-4 flex justify-center gap-2">
+          <button onclick="restoreDemoData()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-royal-500 to-cyanx-500 text-white">Restore Demo Data</button>
+          <button onclick="navigate('data-mgmt')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-200">Open Data Management</button>
+        </div>
+      </div>`;
+    }
+    function restoreDemoData() {
+      state.useDemo = true;
+      state.statementEdits = JSON.parse(JSON.stringify(DEMO_DATA.statements));
+      document.getElementById('demoBadge').classList.remove('hidden');
+      showToast('Synthetic demo dataset restored', 'success');
+      renderPage();
+    }
+    function clearDemoData() {
+      state.useDemo = false;
+      document.getElementById('demoBadge').classList.add('hidden');
+      showToast('Demo data cleared — ready for your own dataset', 'warn');
+      renderPage();
+    }
+
+    // =========================================================================
+    // PAGE RENDERERS (ALL 22 MODULES)
+    // =========================================================================
+    function renderPage() {
+      destroyCharts();
+      const meta = ALL_NAV.find(i => i.id === state.page) || ALL_NAV[0];
+      document.getElementById('pageTitle').textContent = meta.title;
+      document.getElementById('pageSubtitle').textContent = meta.subtitle;
+      const mc = document.getElementById('mainContent');
+
+      const map = {
+        'dashboard': renderDashboard,
+        'ai-assistant': renderAIAssistant,
+        'statements': renderStatements,
+        'investment': renderInvestment,
+        'calculator': renderCalculators,
+        'loan-emi': renderLoanEMI,
+        'portfolio': renderPortfolio,
+        'analytics': renderAnalytics,
+        'banking': renderBanking,
+        'credit-risk': renderCreditRisk,
+        'fraud': renderFraud,
+        'forecasting': renderForecasting,
+        'documents': renderDocuments,
+        'rag': renderRAG,
+        'agents': renderAgents,
+        'automation': renderAutomation,
+        'reports': renderReports,
+        'data-mgmt': renderDataMgmt,
+        'learning': renderLearning,
+        'security': renderSecurity,
+        'admin': renderAdmin,
+        'settings': renderSettings
+      };
+      (map[state.page] || renderDashboard)(mc);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // 1. EXECUTIVE DASHBOARD
+    function renderDashboard(mc) {
+      if (!state.useDemo) { mc.innerHTML = emptyDemoNotice(); return; }
+      const yr = state.selectedYear;
+      const prevYr = yr === 'FY2025' ? 'FY2024' : yr === 'FY2024' ? 'FY2023' : null;
+      const s = state.statementEdits[yr];
+      const r = computeRatios(s, prevYr ? state.statementEdits[prevYr] : null);
+      const qMult = state.selectedQuarter === 'ALL' ? 1 : 0.25;
+
+      mc.innerHTML = `
+        <div class="rounded-2xl p-5 bg-gradient-to-r from-navy-900 via-royal-600 to-cyanx-600 text-white shadow-lg flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-cyanx-300">Neural Finance Intelligence • Enterprise Command Center</div>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-1">${DEMO_DATA.company}</h2>
+            <p class="text-xs text-blue-100 mt-1">Reporting Period: <strong>${yr}${state.selectedQuarter !== 'ALL' ? ' (' + state.selectedQuarter + ')' : ''}</strong> • Deterministic Engine Verified • 4 AI Alerts Active</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select onchange="state.selectedYear=this.value; renderPage();" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 border border-white/25 text-white focus:outline-none">
+              ${DEMO_DATA.years.map(y => `<option value="${y}" class="text-slate-900" ${y===yr?'selected':''}>${y}</option>`).join('')}
+            </select>
+            <select onchange="state.selectedQuarter=this.value; renderPage();" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 border border-white/25 text-white focus:outline-none">
+              <option value="ALL" class="text-slate-900" ${state.selectedQuarter==='ALL'?'selected':''}>Full Year</option>
+              <option value="Q1" class="text-slate-900" ${state.selectedQuarter==='Q1'?'selected':''}>Q1</option>
+              <option value="Q2" class="text-slate-900" ${state.selectedQuarter==='Q2'?'selected':''}>Q2</option>
+              <option value="Q3" class="text-slate-900" ${state.selectedQuarter==='Q3'?'selected':''}>Q3</option>
+              <option value="Q4" class="text-slate-900" ${state.selectedQuarter==='Q4'?'selected':''}>Q4</option>
+            </select>
+            <button onclick="navigate('reports')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-goldx-400 text-navy-950 hover:bg-amber-300">Generate Report</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          ${kpiCard('Total Revenue', fmtMoney(s.revenue * qMult, 0), prevYr ? `↑ ${fmtRaw(r.revGrowth,1)}% YoY` : 'Baseline year', 'kpi-stripe-blue', 'banknote', 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300')}
+          ${kpiCard('Net Profit', fmtMoney(r.pat * qMult, 1), prevYr ? `↑ ${fmtRaw(r.patGrowth,1)}% YoY` : 'Baseline year', 'kpi-stripe-emerald', 'trending-up', 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300')}
+          ${kpiCard('Total Assets', fmtMoney(r.totalAssets, 0), 'Current + Fixed Assets', 'kpi-stripe-cyan', 'layers', 'bg-cyan-100 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300')}
+          ${kpiCard('Total Liabilities', fmtMoney(s.totalLiab, 0), `Debt Ratio: ${fmtRaw(r.debtRatio*100,1)}%`, 'kpi-stripe-rose', 'scale', 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300')}
+          ${kpiCard('Total Debt', fmtMoney(s.totalDebt, 0), `D/E: ${fmtRaw(r.debtToEquity,2)}x`, 'kpi-stripe-amber', 'credit-card', 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300')}
+          ${kpiCard('Operating Cash Flow', fmtMoney(s.ocf * qMult, 0), `FCF: ${fmtMoney(r.fcf * qMult, 0)}`, 'kpi-stripe-teal', 'activity', 'bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300')}
+          ${kpiCard('Profit Margin', `${fmtRaw(r.netMargin,1)}%`, `Gross: ${fmtRaw(r.grossMargin,1)}%`, 'kpi-stripe-violet', 'percent', 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300')}
+          ${kpiCard('Return on Equity', `${fmtRaw(r.roe,1)}%`, `ROCE: ${fmtRaw(r.roce,1)}%`, 'kpi-stripe-indigo', 'award', 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300')}
+          ${kpiCard('Return on Assets', `${fmtRaw(r.roa,1)}%`, `Asset Turn: ${fmtRaw(r.assetTurnover,2)}x`, 'kpi-stripe-pink', 'gauge', 'bg-pink-100 text-pink-700 dark:bg-pink-500/20 dark:text-pink-300')}
+          ${kpiCard('Current Ratio', `${fmtRaw(r.currentRatio,2)}x`, `Quick: ${fmtRaw(r.quickRatio,2)}x`, 'kpi-stripe-sky', 'shield-check', 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300')}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="${cardClass('p-4 lg:col-span-2')}">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-sm">Revenue vs Expenses Trend (Monthly FY2025)</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">Interactive</span>
+            </div>
+            <div class="relative h-64"><canvas id="dashRevExp"></canvas></div>
+          </div>
+          <div class="${cardClass('p-4')}">
+            <h3 class="font-bold text-sm mb-3">Investment Portfolio Allocation</h3>
+            <div class="relative h-64"><canvas id="dashPort"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="${cardClass('p-4')}">
+            <h3 class="font-bold text-sm mb-3">Profitability & Cash Flow (3Y)</h3>
+            <div class="relative h-56"><canvas id="dashProfit"></canvas></div>
+          </div>
+          <div class="${cardClass('p-4')}">
+            <h3 class="font-bold text-sm mb-3">Assets vs Liabilities vs Debt</h3>
+            <div class="relative h-56"><canvas id="dashBalance"></canvas></div>
+          </div>
+          <div class="${cardClass('p-4')}">
+            <h3 class="font-bold text-sm mb-3 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4 text-violet-500"></i> AI Insights & Risk Alerts</h3>
+            <div class="space-y-2.5 text-xs">
+              <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30">
+                <div class="font-bold text-emerald-700 dark:text-emerald-300">Liquidity Strengthened</div>
+                <div class="text-slate-600 dark:text-slate-300 mt-0.5">Current ratio improved to ${fmtRaw(r.currentRatio,2)}x with cash balance rising +32% YoY.</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30">
+                <div class="font-bold text-rose-700 dark:text-rose-300">High-Risk Transaction Flagged</div>
+                <div class="text-slate-600 dark:text-slate-300 mt-0.5">TXN-9082 scored 92/100 anomaly risk — review in Fraud Detection.</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30">
+                <div class="font-bold text-amber-700 dark:text-amber-300">Data Quality Notice</div>
+                <div class="text-slate-600 dark:text-slate-300 mt-0.5">DOC-03 (scanned PDF) has 98.1% OCR confidence — human verification pending.</div>
+              </div>
+              <button onclick="navigate('ai-assistant')" class="w-full py-2 rounded-xl font-semibold bg-royal-500 text-white hover:bg-royal-600">Open AI Financial Assistant</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const mult = CURRENCY[state.currency].mult;
+      makeChart('dashRevExp', {
+        type: 'line',
+        data: {
+          labels: DEMO_DATA.months,
+          datasets: [
+            { label: `Revenue (${CURRENCY[state.currency].unit})`, data: DEMO_DATA.monthlyRev.map(v => +(v*mult).toFixed(1)), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.14)', fill: true, tension: 0.35, borderWidth: 2.5 },
+            { label: `Expenses (${CURRENCY[state.currency].unit})`, data: DEMO_DATA.monthlyExp.map(v => +(v*mult).toFixed(1)), borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.08)', fill: true, tension: 0.35, borderWidth: 2.5 },
+            { label: `Budget`, data: DEMO_DATA.monthlyBudget.map(v => +(v*mult).toFixed(1)), borderColor: '#06b6d4', borderDash: [5,5], tension: 0.35, borderWidth: 2 }
+          ]
+        }
+      });
+      makeChart('dashPort', {
+        type: 'doughnut',
+        data: {
+          labels: DEMO_DATA.portfolio.map(p => p.sector),
+          datasets: [{ data: DEMO_DATA.portfolio.map(p => p.value), backgroundColor: DEMO_DATA.portfolio.map(p => p.color), borderWidth: 0 }]
+        },
+        options: { cutout: '62%' }
+      });
+      const r23 = computeRatios(state.statementEdits.FY2023);
+      const r24 = computeRatios(state.statementEdits.FY2024);
+      const r25 = computeRatios(state.statementEdits.FY2025);
+      makeChart('dashProfit', {
+        type: 'bar',
+        data: {
+          labels: DEMO_DATA.years,
+          datasets: [
+            { label: 'Net Profit', data: [r23.pat, r24.pat, r25.pat].map(v=>+(v*mult).toFixed(1)), backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Operating CF', data: [state.statementEdits.FY2023.ocf, state.statementEdits.FY2024.ocf, state.statementEdits.FY2025.ocf].map(v=>+(v*mult).toFixed(1)), backgroundColor: '#8b5cf6', borderRadius: 6 }
+          ]
+        }
+      });
+      makeChart('dashBalance', {
+        type: 'bar',
+        data: {
+          labels: DEMO_DATA.years,
+          datasets: [
+            { label: 'Assets', data: [r23.totalAssets, r24.totalAssets, r25.totalAssets].map(v=>+(v*mult).toFixed(1)), backgroundColor: '#06b6d4', borderRadius: 6 },
+            { label: 'Liabilities', data: [state.statementEdits.FY2023.totalLiab, state.statementEdits.FY2024.totalLiab, state.statementEdits.FY2025.totalLiab].map(v=>+(v*mult).toFixed(1)), backgroundColor: '#f59e0b', borderRadius: 6 },
+            { label: 'Debt', data: [state.statementEdits.FY2023.totalDebt, state.statementEdits.FY2024.totalDebt, state.statementEdits.FY2025.totalDebt].map(v=>+(v*mult).toFixed(1)), backgroundColor: '#f43f5e', borderRadius: 6 }
+          ]
+        }
+      });
+    }
+
+    // 2. AI FINANCIAL ASSISTANT
+    function renderAIAssistant(mc) {
+      const suggestions = [
+        'Analyse the financial performance of this company.',
+        'Compare revenue over the last three years.',
+        'Calculate the debt-to-equity ratio.',
+        'Explain the cash flow position.',
+        'Identify the major financial risks.'
+      ];
+      mc.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="${cardClass('p-4 lg:col-span-2 flex flex-col h-[72vh]')}">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-navy-700">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-cyanx-500 text-white flex items-center justify-center"><i data-lucide="bot" class="w-4 h-4"></i></div>
+                <div>
+                  <div class="font-bold text-sm">Neural Finance Conversational Assistant</div>
+                  <div class="text-[11px] text-slate-500">Transparent response tags • Demo-mode local reasoning engine</div>
+                </div>
+              </div>
+              <button onclick="exportChat()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700">Export Chat</button>
+            </div>
+            <div id="chatMessages" class="flex-1 overflow-y-auto scrollbar-thin py-4 space-y-3">
+              ${state.chat.map(m => m.role === 'user'
+                ? `<div class="flex justify-end"><div class="max-w-[82%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-royal-500 text-white text-xs font-medium shadow">${escHtml(m.text)}</div></div>`
+                : `<div class="flex justify-start"><div class="max-w-[90%] p-3.5 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 space-y-2">
+                    <p class="text-xs font-semibold text-slate-900 dark:text-white">${escHtml(m.summary)}</p>
+                    ${(m.blocks || []).map(b => {
+                      const cls = b.color==='blue' ? 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-200'
+                        : b.color==='emerald' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200'
+                        : b.color==='violet' ? 'bg-violet-100 text-violet-800 dark:bg-violet-500/20 dark:text-violet-200'
+                        : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200';
+                      return `<div class="p-2 rounded-lg bg-white/80 dark:bg-navy-900/70 text-[11px] leading-relaxed">
+                        <span class="inline-block px-1.5 py-0.5 rounded font-bold text-[10px] mr-1.5 ${cls}">${escHtml(b.tag)}</span>${escHtml(b.text)}
+                      </div>`;
+                    }).join('')}
+                  </div></div>`
+              ).join('')}
+            </div>
+            <div class="pt-3 border-t border-slate-200 dark:border-navy-700 flex gap-2">
+              <input id="chatInput" type="text" placeholder="Ask about ratios, revenue, risks, cash flow..." onkeydown="if(event.key==='Enter') sendChat()" class="flex-1 px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700 focus:outline-none focus:ring-2 focus:ring-royal-500" />
+              <button onclick="sendChat()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-royal-500 to-cyanx-500 text-white hover:opacity-95">Send</button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="${cardClass('p-4')}">
+              <h3 class="font-bold text-sm mb-2.5">Suggested Queries</h3>
+              <div class="space-y-1.5">
+                ${suggestions.map(q => `<button onclick="sendChat('${q.replace(/'/g,"\\'")}')" class="w-full text-left px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-navy-800 hover:bg-blue-50 dark:hover:bg-navy-700 border border-slate-200/70 dark:border-navy-700 transition">${q}</button>`).join('')}
+              </div>
+            </div>
+            <div class="${cardClass('p-4')}">
+              <h3 class="font-bold text-sm mb-2">Evidence Distinction Legend</h3>
+              <div class="space-y-1.5 text-[11px]">
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Extracted Document Facts</div>
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Deterministic Calculation</div>
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> AI-Generated Interpretation</div>
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Assumptions & Estimates</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      const box = document.getElementById('chatMessages');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function sendChat(preset) {
+      const inp = document.getElementById('chatInput');
+      const q = (preset || inp?.value || '').trim();
+      if (!q) return;
+      state.chat.push({ role: 'user', text: q });
+      const s23 = state.statementEdits.FY2023, s24 = state.statementEdits.FY2024, s25 = state.statementEdits.FY2025;
+      const r25 = computeRatios(s25, s24);
+      const ql = q.toLowerCase();
+      let resp;
+      if (ql.includes('debt')) {
+        resp = {
+          summary: `Debt-to-Equity improved materially to ${fmtRaw(r25.debtToEquity,2)}x in FY2025.`,
+          blocks: [
+            { tag: 'Document Fact', color: 'blue', text: `FY2025 Total Debt: ${fmtMoney(s25.totalDebt,0)}, Equity: ${fmtMoney(s25.equity,0)} (Q4_FY2025_Balance_Sheet.xlsx, p.2).` },
+            { tag: 'Deterministic Calc', color: 'emerald', text: `D/E = ${s25.totalDebt} / ${s25.equity} = ${fmtRaw(r25.debtToEquity,2)}x (down from ${fmtRaw(s23.totalDebt/s23.equity,2)}x in FY2023). Interest coverage = ${fmtRaw(r25.interestCoverage,1)}x.` },
+            { tag: 'AI Interpretation', color: 'violet', text: 'Deleveraging lowers refinancing risk and supports balance-sheet headroom for capex.' }
+          ]
+        };
+      } else if (ql.includes('cash')) {
+        resp = {
+          summary: `Operating cash flow stands at ${fmtMoney(s25.ocf,0)} with strong cash conversion.`,
+          blocks: [
+            { tag: 'Document Fact', color: 'blue', text: `3-year OCF: FY23 ${fmtMoney(s23.ocf,0)} → FY24 ${fmtMoney(s24.ocf,0)} → FY25 ${fmtMoney(s25.ocf,0)} (Annual Report p.44).` },
+            { tag: 'Deterministic Calc', color: 'emerald', text: `Free Cash Flow (FY2025) = OCF (${s25.ocf}) - CapEx (${s25.capex}) = ${fmtMoney(r25.fcf,0)}.` },
+            { tag: 'Assumption / Note', color: 'amber', text: 'Working capital timing can shift quarterly FCF; verify against audited schedules.' }
+          ]
+        };
+      } else if (ql.includes('risk')) {
+        resp = {
+          summary: 'Three primary risk clusters are highlighted across documents & monitoring.',
+          blocks: [
+            { tag: 'Document Fact', color: 'blue', text: 'FX exposure (38% export revenue), semiconductor lead-times & evolving data privacy rules (Annual Report p.82).' },
+            { tag: 'Deterministic Calc', color: 'emerald', text: 'Banking demo book shows 1 NPA loan (LN-403, 96 DPD) and 1 high-risk transaction (TXN-9082, score 92/100).' },
+            { tag: 'AI Interpretation', color: 'violet', text: 'Prioritise FX hedging checks, LN-403 recovery review, and human sign-off on TXN-9082.' }
+          ]
+        };
+      } else {
+        const cagr = (Math.pow(s25.revenue / s23.revenue, 0.5) - 1) * 100;
+        resp = {
+          summary: `Overall performance is expanding with 2-year revenue CAGR of ${fmtRaw(cagr,1)}%.`,
+          blocks: [
+            { tag: 'Document Fact', color: 'blue', text: `Revenue: FY23 ${fmtMoney(s23.revenue,0)} → FY24 ${fmtMoney(s24.revenue,0)} → FY25 ${fmtMoney(s25.revenue,0)}.` },
+            { tag: 'Deterministic Calc', color: 'emerald', text: `FY2025 Net Margin: ${fmtRaw(r25.netMargin,1)}%, ROE: ${fmtRaw(r25.roe,1)}%, Current Ratio: ${fmtRaw(r25.currentRatio,2)}x.` },
+            { tag: 'AI Interpretation', color: 'violet', text: 'Profitability expanded faster than revenue due to operating leverage and lower interest expense.' },
+            { tag: 'Assumption / Note', color: 'amber', text: 'Illustrative demo dataset — do not treat as live investment advice.' }
+          ]
+        };
+      }
+      state.chat.push({ role: 'assistant', ...resp });
+      renderPage();
+    }
+    function exportChat() {
+      const rows = [['Role', 'Message']];
+      state.chat.forEach(m => rows.push([m.role, m.role==='user' ? m.text : m.summary]));
+      downloadCSV('neural_finance_chat_history.csv', rows);
+    }
+
+    // 3. FINANCIAL STATEMENT ANALYSIS
+    function renderStatements(mc) {
+      if (!state.useDemo) { mc.innerHTML = emptyDemoNotice(); return; }
+      const yr = state.selectedYear;
+      const s = state.statementEdits[yr];
+      const prev = yr==='FY2025' ? state.statementEdits.FY2024 : yr==='FY2024' ? state.statementEdits.FY2023 : null;
+      const r = computeRatios(s, prev);
+      const fields = [
+        ['revenue','Revenue'], ['cogs','COGS'], ['opex','Operating Expenses'], ['depreciation','Depreciation'],
+        ['interest','Interest Expense'], ['tax','Tax Expense'], ['cash','Cash & Equivalents'], ['receivables','Receivables'],
+        ['inventory','Inventory'], ['currentAssets','Total Current Assets'], ['fixedAssets','Fixed Assets'],
+        ['currentLiab','Current Liabilities'], ['totalDebt','Total Debt'], ['totalLiab','Total Liabilities'],
+        ['equity','Shareholders Equity'], ['ocf','Operating Cash Flow'], ['capex','CapEx']
+      ];
+      const ratioList = [
+        ['Liquidity', 'Current Ratio', fmtRaw(r.currentRatio,2)+'x', 'Current Assets / Current Liabilities', 'bg-cyan-100 text-cyan-800'],
+        ['Liquidity', 'Quick Ratio', fmtRaw(r.quickRatio,2)+'x', '(CA - Inventory) / CL', 'bg-cyan-100 text-cyan-800'],
+        ['Liquidity', 'Cash Ratio', fmtRaw(r.cashRatio,2)+'x', 'Cash / Current Liabilities', 'bg-cyan-100 text-cyan-800'],
+        ['Profitability', 'Gross Margin', fmtRaw(r.grossMargin,1)+'%', 'Gross Profit / Revenue', 'bg-emerald-100 text-emerald-800'],
+        ['Profitability', 'Operating Margin', fmtRaw(r.opMargin,1)+'%', 'EBIT / Revenue', 'bg-emerald-100 text-emerald-800'],
+        ['Profitability', 'Net Profit Margin', fmtRaw(r.netMargin,1)+'%', 'PAT / Revenue', 'bg-emerald-100 text-emerald-800'],
+        ['Profitability', 'ROE', fmtRaw(r.roe,1)+'%', 'PAT / Equity', 'bg-emerald-100 text-emerald-800'],
+        ['Profitability', 'ROA', fmtRaw(r.roa,1)+'%', 'PAT / Total Assets', 'bg-emerald-100 text-emerald-800'],
+        ['Profitability', 'ROCE', fmtRaw(r.roce,1)+'%', 'EBIT / Capital Employed', 'bg-emerald-100 text-emerald-800'],
+        ['Leverage', 'Debt-to-Equity', fmtRaw(r.debtToEquity,2)+'x', 'Total Debt / Equity', 'bg-amber-100 text-amber-800'],
+        ['Leverage', 'Debt Ratio', fmtRaw(r.debtRatio*100,1)+'%', 'Total Liabilities / Total Assets', 'bg-amber-100 text-amber-800'],
+        ['Leverage', 'Interest Coverage', fmtRaw(r.interestCoverage,1)+'x', 'EBIT / Interest Expense', 'bg-amber-100 text-amber-800'],
+        ['Efficiency', 'Asset Turnover', fmtRaw(r.assetTurnover,2)+'x', 'Revenue / Total Assets', 'bg-violet-100 text-violet-800'],
+        ['Efficiency', 'Inventory Turnover', fmtRaw(r.inventoryTurnover,2)+'x', 'COGS / Inventory', 'bg-violet-100 text-violet-800'],
+        ['Efficiency', 'Receivables Turnover', fmtRaw(r.receivablesTurnover,2)+'x', 'Revenue / Receivables', 'bg-violet-100 text-violet-800'],
+        ['Growth', 'Revenue Growth YoY', prev ? fmtRaw(r.revGrowth,1)+'%' : '—', '(Revₜ - Revₜ₋₁) / Revₜ₋₁', 'bg-rose-100 text-rose-800']
+      ];
+
+      mc.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-2">
+            ${DEMO_DATA.years.map(y => `<button onclick="state.selectedYear='${y}'; renderPage();" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${y===yr?'bg-royal-500 text-white':'bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700'}">${y}</button>`).join('')}
+          </div>
+          <div class="flex gap-2">
+            <button onclick="state.statementEdits=JSON.parse(JSON.stringify(DEMO_DATA.statements)); showToast('Reset to demo statements','info'); renderPage();" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-navy-800">Reset Figures</button>
+            <button onclick="exportRatios()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white">Export Ratios CSV</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="${cardClass('p-4')}">
+            <h3 class="font-bold text-sm mb-3">Edit Extracted Figures (${yr})</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Modify any line item to recalculate all 16 financial ratios live.</p>
+            <div class="space-y-2 max-h-[500px] overflow-y-auto scrollbar-thin pr-1">
+              ${fields.map(([k,lbl]) => `<div class="flex items-center justify-between gap-2 text-xs">
+                <label class="text-slate-600 dark:text-slate-300 truncate">${lbl}</label>
+                <input type="number" value="${s[k]}" onchange="state.statementEdits['${yr}']['${k}']=parseFloat(this.value)||0; renderPage();" class="w-24 px-2 py-1 rounded-lg text-right font-semibold bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" />
+              </div>`).join('')}
+            </div>
+          </div>
+          <div class="${cardClass('p-4 lg:col-span-2 space-y-4')}">
+            <div>
+              <h3 class="font-bold text-sm mb-3">Deterministic Financial Ratios (16 Metrics)</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                  <thead class="text-left text-slate-500 border-b border-slate-200 dark:border-navy-700">
+                    <tr><th class="py-2">Category</th><th>Ratio</th><th>Value</th><th>Formula</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-navy-800">
+                    ${ratioList.map(([cat,name,val,form,badge]) => `<tr>
+                      <td class="py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${cat}</span></td>
+                      <td class="font-semibold">${name}</td>
+                      <td class="font-extrabold text-royal-600 dark:text-cyanx-400">${val}</td>
+                      <td class="text-slate-500 font-mono text-[10px]">${form}</td>
+                    </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="relative h-56"><canvas id="stmtChart"></canvas></div>
+          </div>
+        </div>
+      `;
+      makeChart('stmtChart', {
+        type: 'bar',
+        data: {
+          labels: ['Gross Margin %', 'Op Margin %', 'Net Margin %', 'ROE %', 'ROA %', 'ROCE %'],
+          datasets: [{ label: `${yr} Profitability (%)`, data: [r.grossMargin, r.opMargin, r.netMargin, r.roe, r.roa, r.roce].map(v=>+v.toFixed(1)), backgroundColor: ['#2563eb','#06b6d4','#10b981','#8b5cf6','#f59e0b','#ec4899'], borderRadius: 6 }]
+        }
+      });
+    }
+    function exportRatios() {
+      const s = state.statementEdits[state.selectedYear];
+      const r = computeRatios(s);
+      downloadCSV(`ratios_${state.selectedYear}.csv`, [
+        ['Ratio','Value'], ['Current Ratio', fmtRaw(r.currentRatio)], ['Quick Ratio', fmtRaw(r.quickRatio)],
+        ['Gross Margin %', fmtRaw(r.grossMargin)], ['Net Margin %', fmtRaw(r.netMargin)], ['ROE %', fmtRaw(r.roe)],
+        ['ROA %', fmtRaw(r.roa)], ['Debt-to-Equity', fmtRaw(r.debtToEquity)], ['Interest Coverage', fmtRaw(r.interestCoverage)]
+      ]);
+    }
+
+    // 4. INVESTMENT RESEARCH
+    function renderInvestment(mc) {
+      mc.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="${cardClass('p-4 lg:col-span-2')}">
+            <h3 class="font-bold text-sm mb-3">Equity Peer Comparison (Synthetic Demo Universe)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <thead class="text-left text-slate-500 border-b border-slate-200 dark:border-navy-700">
+                  <tr><th class="py-2">Ticker</th><th>Sector</th><th>P/E</th><th>P/B</th><th>EV/EBITDA</th><th>Div Yield</th><th>Beta</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-navy-800">
+                  ${DEMO_DATA.portfolio.filter(p => p.pe > 0).map(p => `<tr>
+                    <td class="py-2.5 font-bold text-royal-600 dark:text-cyanx-400">${p.ticker} <span class="font-normal text-slate-500">(${p.name.split(' ')[0]})</span></td>
+                    <td>${p.sector}</td><td>${p.pe}x</td><td>${p.pb}x</td><td>${p.evEbitda}x</td><td>${p.yield}%</td><td>${p.beta}</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="relative h-56 mt-4"><canvas id="invChart"></canvas></div>
+          </div>
+
+          <div class="${cardClass('p-4 space-y-3')}">
+            <h3 class="font-bold text-sm">Interactive DCF Valuation Model</h3>
+            <p class="text-[11px] text-amber-600 dark:text-amber-300 font-medium">Educational estimate only — not personalized investment advice.</p>
+            <div class="space-y-2 text-xs">
+              <label class="block">Base FCF (${CURRENCY[state.currency].unit}) <input id="dcfFcf" type="number" value="70" oninput="calcDCF()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+              <label class="block">5Y Growth Rate (%) <input id="dcfG" type="number" value="12" oninput="calcDCF()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+              <label class="block">WACC / Discount Rate (%) <input id="dcfW" type="number" value="10.5" step="0.5" oninput="calcDCF()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+              <label class="block">Terminal Growth (%) <input id="dcfT" type="number" value="4" step="0.5" oninput="calcDCF()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+            </div>
+            <div id="dcfOut" class="space-y-2 pt-2"></div>
+          </div>
+        </div>
+      `;
+      calcDCF();
+      makeChart('invChart', {
+        type: 'bar',
+        data: {
+          labels: DEMO_DATA.portfolio.filter(p=>p.pe>0).map(p=>p.ticker),
+          datasets: [
+            { label: 'P/E Ratio', data: DEMO_DATA.portfolio.filter(p=>p.pe>0).map(p=>p.pe), backgroundColor: '#2563eb', borderRadius: 6 },
+            { label: 'EV/EBITDA', data: DEMO_DATA.portfolio.filter(p=>p.pe>0).map(p=>p.evEbitda), backgroundColor: '#06b6d4', borderRadius: 6 }
+          ]
+        }
+      });
+    }
+    function calcDCF() {
+      const fcf0 = parseFloat(document.getElementById('dcfFcf')?.value) || 0;
+      const g = (parseFloat(document.getElementById('dcfG')?.value) || 0) / 100;
+      const w = (parseFloat(document.getElementById('dcfW')?.value) || 1) / 100;
+      const tg = (parseFloat(document.getElementById('dcfT')?.value) || 0) / 100;
+      const run = (gMod) => {
+        let pv = 0, last = fcf0;
+        for (let t = 1; t <= 5; t++) { last *= (1 + gMod); pv += last / Math.pow(1 + w, t); }
+        const tv = w > tg ? (last * (1 + tg)) / (w - tg) : 0;
+        return pv + tv / Math.pow(1 + w, 5);
+      };
+      const bear = run(g - 0.03), base = run(g), bull = run(g + 0.03);
+      const out = document.getElementById('dcfOut');
+      if (out) out.innerHTML = `
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30"><div class="text-[10px] font-bold text-rose-600">BEAR (-3%)</div><div class="font-extrabold text-sm">${fmtRaw(bear,0)}</div></div>
+          <div class="p-2 rounded-xl bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30"><div class="text-[10px] font-bold text-royal-600">BASE</div><div class="font-extrabold text-sm">${fmtRaw(base,0)}</div></div>
+          <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30"><div class="text-[10px] font-bold text-emerald-600">BULL (+3%)</div><div class="font-extrabold text-sm">${fmtRaw(bull,0)}</div></div>
+        </div>
+        <p class="text-[10px] text-slate-500">Formula: Σ FCFₜ/(1+WACC)ᵗ + Terminal Value/(1+WACC)⁵. Ensure WACC &gt; Terminal Growth.</p>
+      `;
+    }
+
+    // 5. FINANCIAL CALCULATOR CENTRE
+    function renderCalculators(mc) {
+      mc.innerHTML = `
+        <div class="flex flex-wrap gap-2">
+          ${[['banking','Banking (EMI / FD / RD)'],['investment','Investment (SIP / CAGR)'],['corp','Corporate (NPV / WACC / Break-even)']].map(([id,lbl]) =>
+            `<button onclick="state.calcTab='${id}'; renderPage();" class="px-4 py-2 rounded-xl text-xs font-bold ${state.calcTab===id?'bg-gradient-to-r from-royal-500 to-cyanx-500 text-white shadow':'bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700'}">${lbl}</button>`
+          ).join('')}
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="${cardClass('p-5 space-y-3')}">
+            <div id="calcForm"></div>
+          </div>
+          <div class="${cardClass('p-5 flex flex-col justify-between gap-4')}">
+            <div id="calcResult"></div>
+            <div class="relative h-60"><canvas id="calcChart"></canvas></div>
+          </div>
+        </div>
+      `;
+      if (state.calcTab === 'banking') {
+        document.getElementById('calcForm').innerHTML = `
+          <h3 class="font-bold text-sm">EMI & Interest Calculator</h3>
+          <div class="space-y-2.5 text-xs">
+            <label class="block">Principal Amount <input id="cP" type="number" value="2500000" oninput="runCalc()" class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+            <label class="block">Annual Interest Rate (%) <input id="cR" type="number" value="8.8" step="0.1" oninput="runCalc()" class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+            <label class="block">Tenure (Years) <input id="cN" type="number" value="15" oninput="runCalc()" class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+          </div>
+          <p class="text-[11px] text-slate-500 font-mono bg-slate-50 dark:bg-navy-800 p-2.5 rounded-lg">EMI = P · r · (1+r)ⁿ / ((1+r)ⁿ - 1)</p>
+        `;
+      } else if (state.calcTab === 'investment') {
+        document.getElementById('calcForm').innerHTML = `
+          <h3 class="font-bold text-sm">SIP Wealth & CAGR Calculator</h3>
+          <div class="space-y-2.5 text-xs">
+            <label class="block">Monthly SIP Amount <input id="cSip" type="number" value="25000" oninput="runCalc()" class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+            <label class="block">Expected Annual Return (%) <input id="cRet" type="number" value="12" step="0.5" oninput="runCalc()" class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+            <label class="block">Horizon (Years) <input id="cYrs" type="number" value="12" oninput="runCalc()" class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+          </div>
+          <p class="text-[11px] text-slate-500 font-mono bg-slate-50 dark:bg-navy-800 p-2.5 rounded-lg">FV = P · [((1+i)ⁿ - 1) / i] · (1+i)</p>
+        `;
+      } else {
+        document.getElementById('calcForm').innerHTML = `
+          <h3 class="font-bold text-sm">Corporate WACC & Break-even Calculator</h3>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <label>Equity Share (%) <input id="cWe" type="number" value="70" oninput="runCalc()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+            <label>Cost of Equity (%) <input id="cKe" type="number" value="13" step="0.5" oninput="runCalc()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+            <label>Cost of Debt (%) <input id="cKd" type="number" value="8.5" step="0.5" oninput="runCalc()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+            <label>Tax Rate (%) <input id="cTax" type="number" value="25" oninput="runCalc()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+            <label>Fixed Costs <input id="cFc" type="number" value="120000" oninput="runCalc()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+            <label>Price - Var Cost <input id="cCm" type="number" value="40" oninput="runCalc()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+          </div>
+          <p class="text-[11px] text-slate-500 font-mono bg-slate-50 dark:bg-navy-800 p-2.5 rounded-lg">WACC = Wₑ·Kₑ + W_d·K_d·(1-T)</p>
+        `;
+      }
+      runCalc();
+    }
+    function runCalc() {
+      destroyCharts();
+      const sym = CURRENCY[state.currency].sym;
+      const out = document.getElementById('calcResult');
+      if (state.calcTab === 'banking') {
+        const P = Math.max(0, +document.getElementById('cP').value || 0);
+        const r = (+document.getElementById('cR').value || 0) / 1200;
+        const n = Math.max(1, (+document.getElementById('cN').value || 1) * 12);
+        const emi = r > 0 ? P * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1) : P / n;
+        const total = emi * n, interest = total - P;
+        out.innerHTML = `<div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-500/15"><div class="text-[10px] font-bold text-royal-600">Monthly EMI</div><div class="font-extrabold text-sm">${sym}${fmtRaw(emi,0)}</div></div>
+          <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15"><div class="text-[10px] font-bold text-rose-600">Total Interest</div><div class="font-extrabold text-sm">${sym}${fmtRaw(interest,0)}</div></div>
+          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15"><div class="text-[10px] font-bold text-emerald-600">Total Payable</div><div class="font-extrabold text-sm">${sym}${fmtRaw(total,0)}</div></div>
+        </div>`;
+        makeChart('calcChart', { type: 'doughnut', data: { labels: ['Principal', 'Total Interest'], datasets: [{ data: [P, Math.max(0,interest)], backgroundColor: ['#2563eb','#f43f5e'], borderWidth: 0 }] }, options: { cutout: '60%' } });
+      } else if (state.calcTab === 'investment') {
+        const p = Math.max(0, +document.getElementById('cSip').value || 0);
+        const i = (+document.getElementById('cRet').value || 0) / 1200;
+        const yrs = Math.max(1, +document.getElementById('cYrs').value || 1);
+        const n = yrs * 12;
+        const invested = p * n;
+        const fv = i > 0 ? p * ((Math.pow(1+i,n)-1)/i) * (1+i) : invested;
+        const gain = fv - invested;
+        out.innerHTML = `<div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-cyan-50 dark:bg-cyan-500/15"><div class="text-[10px] font-bold text-cyanx-600">Invested</div><div class="font-extrabold text-sm">${sym}${fmtRaw(invested,0)}</div></div>
+          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15"><div class="text-[10px] font-bold text-emerald-600">Est. Wealth Gain</div><div class="font-extrabold text-sm">${sym}${fmtRaw(gain,0)}</div></div>
+          <div class="p-3 rounded-xl bg-violet-50 dark:bg-violet-500/15"><div class="text-[10px] font-bold text-violet-600">Future Value</div><div class="font-extrabold text-sm">${sym}${fmtRaw(fv,0)}</div></div>
+        </div>`;
+        const labels = [], invArr = [], fvArr = [];
+        for (let y = 1; y <= yrs; y++) {
+          const m = y * 12;
+          labels.push(`Y${y}`);
+          invArr.push(p * m);
+          fvArr.push(i > 0 ? p * ((Math.pow(1+i,m)-1)/i) * (1+i) : p * m);
+        }
+        makeChart('calcChart', { type: 'line', data: { labels, datasets: [
+          { label: 'Invested', data: invArr, borderColor: '#06b6d4', borderDash: [4,4], tension: 0.3 },
+          { label: 'Projected Value', data: fvArr, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.16)', fill: true, tension: 0.3 }
+        ] } });
+      } else {
+        const we = Math.min(100, Math.max(0, +document.getElementById('cWe').value || 0)) / 100;
+        const wd = 1 - we;
+        const ke = +document.getElementById('cKe').value || 0;
+        const kd = +document.getElementById('cKd').value || 0;
+        const tax = (+document.getElementById('cTax').value || 0) / 100;
+        const wacc = we * ke + wd * kd * (1 - tax);
+        const fc = +document.getElementById('cFc').value || 0;
+        const cm = Math.max(0.01, +document.getElementById('cCm').value || 1);
+        const bep = Math.ceil(fc / cm);
+        out.innerHTML = `<div class="grid grid-cols-2 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/15"><div class="text-[10px] font-bold text-indigo-600">WACC</div><div class="font-extrabold text-xl">${fmtRaw(wacc,2)}%</div></div>
+          <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/15"><div class="text-[10px] font-bold text-amber-600">Break-even Units</div><div class="font-extrabold text-xl">${bep.toLocaleString('en-IN')}</div></div>
+        </div>`;
+        makeChart('calcChart', { type: 'bar', data: { labels: ['Equity Component', 'After-tax Debt', 'Total WACC'], datasets: [{ label: '%', data: [+(we*ke).toFixed(2), +(wd*kd*(1-tax)).toFixed(2), +wacc.toFixed(2)], backgroundColor: ['#6366f1','#06b6d4','#10b981'], borderRadius: 6 }] } });
+      }
+    }
+
+    // 6. LOAN & EMI INTELLIGENCE
+    function renderLoanEMI(mc) {
+      mc.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="${cardClass('p-4 space-y-3')}">
+            <h3 class="font-bold text-sm">Loan Prepayment Simulator</h3>
+            <div class="space-y-2 text-xs">
+              <label class="block">Loan Amount <input id="lpAmt" type="number" value="5000000" oninput="calcLoanSim()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+              <label class="block">Interest Rate (%) <input id="lpRate" type="number" value="9.2" step="0.1" oninput="calcLoanSim()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+              <label class="block">Tenure (Years) <input id="lpYrs" type="number" value="20" oninput="calcLoanSim()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+              <label class="block">Extra Monthly Prepayment <input id="lpExt" type="number" value="10000" oninput="calcLoanSim()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+            </div>
+            <div id="lpSummary" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="${cardClass('p-4 lg:col-span-2')}">
+            <h3 class="font-bold text-sm mb-3">Balance Paydown Curve (Standard vs With Prepayment)</h3>
+            <div class="relative h-64"><canvas id="lpChart"></canvas></div>
+          </div>
+        </div>
+      `;
+      calcLoanSim();
+    }
+    function calcLoanSim() {
+      destroyCharts();
+      const P = Math.max(0, +document.getElementById('lpAmt').value || 0);
+      const r = (+document.getElementById('lpRate').value || 0) / 1200;
+      const n = Math.max(1, (+document.getElementById('lpYrs').value || 1) * 12);
+      const ext = Math.max(0, +document.getElementById('lpExt').value || 0);
+      const emi = r > 0 ? P * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1) : P/n;
+      let b1 = P, b2 = P, int1 = 0, int2 = 0, m2 = 0;
+      const labels = [], s1 = [], s2 = [];
+      for (let m = 1; m <= n; m++) {
+        const i1 = b1 * r; int1 += i1; b1 = Math.max(0, b1 - (emi - i1));
+        if (b2 > 0) { const i2 = b2 * r; int2 += i2; b2 = Math.max(0, b2 - (emi + ext - i2)); m2 = m; }
+        if (m % 12 === 0 || m === n) { labels.push(`Y${Math.ceil(m/12)}`); s1.push(Math.round(b1)); s2.push(Math.round(b2)); }
+      }
+      const savedInt = Math.max(0, int1 - int2);
+      const savedMos = Math.max(0, n - m2);
+      document.getElementById('lpSummary').innerHTML = `
+        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30">
+          <div class="font-bold text-emerald-700 dark:text-emerald-300">Interest Saved: ${CURRENCY[state.currency].sym}${fmtRaw(savedInt,0)}</div>
+          <div class="text-slate-600 dark:text-slate-300 mt-0.5">Pay off <strong>${savedMos} months earlier</strong> (Base EMI: ${CURRENCY[state.currency].sym}${fmtRaw(emi,0)}/mo)</div>
+        </div>`;
+      makeChart('lpChart', { type: 'line', data: { labels, datasets: [
+        { label: 'Standard Balance', data: s1, borderColor: '#f43f5e', tension: 0.25, borderWidth: 2 },
+        { label: 'With Prepayment', data: s2, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.25, borderWidth: 2.5 }
+      ] } });
+    }
+
+    // 7. PORTFOLIO INTELLIGENCE
+    function renderPortfolio(mc) {
+      const total = DEMO_DATA.portfolio.reduce((a,b)=>a+b.value,0);
+      const cost = DEMO_DATA.portfolio.reduce((a,b)=>a+b.cost,0);
+      const gain = total - cost;
+      const wBeta = DEMO_DATA.portfolio.reduce((a,b)=>a+b.beta*(b.value/total),0);
+      const wYield = DEMO_DATA.portfolio.reduce((a,b)=>a+b.yield*(b.value/total),0);
+      mc.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          ${kpiCard('Portfolio Value', fmtMoney(total,0), `Cost Basis: ${fmtMoney(cost,0)}`, 'kpi-stripe-blue', 'briefcase')}
+          ${kpiCard('Unrealized Gain', fmtMoney(gain,0), `+${fmtRaw(gain/cost*100,1)}% Absolute Return`, 'kpi-stripe-emerald', 'trending-up')}
+          ${kpiCard('Weighted Beta', fmtRaw(wBeta,2), wBeta>1?'Slightly aggressive':'Balanced volatility', 'kpi-stripe-violet', 'activity')}
+          ${kpiCard('Blended Yield', `${fmtRaw(wYield,2)}%`, 'Dividends + coupons', 'kpi-stripe-amber', 'percent')}
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="${cardClass('p-4 lg:col-span-2 overflow-x-auto')}">
+            <h3 class="font-bold text-sm mb-3">Holdings Breakdown</h3>
+            <table class="w-full text-xs">
+              <thead class="text-left text-slate-500 border-b border-slate-200 dark:border-navy-700"><tr><th class="py-2">Asset</th><th>Sector</th><th>Value</th><th>Weight</th><th>Gain %</th></tr></thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-navy-800">
+                ${DEMO_DATA.portfolio.map(p => `<tr>
+                  <td class="py-2.5 font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${p.color}"></span>${p.name}</td>
+                  <td>${p.sector}</td><td>${fmtMoney(p.value,0)}</td><td>${fmtRaw(p.value/total*100,1)}%</td>
+                  <td class="font-bold text-emerald-600">+${fmtRaw((p.value-p.cost)/p.cost*100,1)}%</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="${cardClass('p-4')}">
+            <h3 class="font-bold text-sm mb-3">Sector Weights</h3>
+            <div class="relative h-64"><canvas id="portPie"></canvas></div>
+          </div>
+        </div>
+      `;
+      makeChart('portPie', { type: 'polarArea', data: { labels: DEMO_DATA.portfolio.map(p=>p.sector), datasets: [{ data: DEMO_DATA.portfolio.map(p=>p.value), backgroundColor: DEMO_DATA.portfolio.map(p=>p.color+'cc') }] } });
+    }
+
+    // 8. FINANCIAL ANALYTICS (Power BI-style)
+    function renderAnalytics(mc) {
+      mc.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="${cardClass('p-4')}"><h3 class="font-bold text-sm mb-3">Actual vs Budget Variance (Monthly)</h3><div class="relative h-64"><canvas id="anVar"></canvas></div></div>
+          <div class="${cardClass('p-4')}"><h3 class="font-bold text-sm mb-3">Quarterly Revenue Composition</h3><div class="relative h-64"><canvas id="anQ"></canvas></div></div>
+        </div>
+        <div class="${cardClass('p-4')}"><h3 class="font-bold text-sm mb-3">Operating Margin & Expense Ratio</h3><div class="relative h-64"><canvas id="anMix"></canvas></div></div>
+      `;
+      makeChart('anVar', { type: 'bar', data: { labels: DEMO_DATA.months, datasets: [
+        { label: 'Actual', data: DEMO_DATA.monthlyRev, backgroundColor: '#2563eb', borderRadius: 5 },
+        { label: 'Budget', data: DEMO_DATA.monthlyBudget, backgroundColor: '#06b6d4', borderRadius: 5 }
+      ] } });
+      makeChart('anQ', { type: 'doughnut', data: { labels: ['Q1','Q2','Q3','Q4'], datasets: [{ data: [123,140,166,184], backgroundColor: ['#2563eb','#10b981','#f59e0b','#8b5cf6'], borderWidth: 0 }] }, options: { cutout: '55%' } });
+      makeChart('anMix', { type: 'line', data: { labels: DEMO_DATA.months, datasets: [
+        { label: 'Monthly Profit', data: DEMO_DATA.monthlyRev.map((v,i)=>v-DEMO_DATA.monthlyExp[i]), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.16)', fill: true, tension: 0.35 }
+      ] } });
+    }
+
+    // 9. BANKING INTELLIGENCE
+    function renderBanking(mc) {
+      const totalBook = DEMO_DATA.loans.reduce((a,b)=>a+b.amount,0);
+      const npaBook = DEMO_DATA.loans.filter(l=>l.dpd>=90).reduce((a,b)=>a+b.amount,0);
+      const gnpa = safeDiv(npaBook, totalBook) * 100;
+      const avgRate = DEMO_DATA.loans.reduce((a,b)=>a+b.rate*(b.amount/totalBook),0);
+      mc.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          ${kpiCard('Total Loan Book', fmtMoney(totalBook,1), `${DEMO_DATA.loans.length} active facilities`, 'kpi-stripe-blue', 'landmark')}
+          ${kpiCard('Gross NPA Ratio', `${fmtRaw(gnpa,2)}%`, `NPA Volume: ${fmtMoney(npaBook,1)}`, 'kpi-stripe-rose', 'alert-triangle')}
+          ${kpiCard('Weighted Yield', `${fmtRaw(avgRate,2)}%`, 'Portfolio avg interest rate', 'kpi-stripe-emerald', 'percent')}
+          ${kpiCard('Watchlist (SMA)', fmtMoney(DEMO_DATA.loans.filter(l=>l.dpd>0&&l.dpd<90).reduce((a,b)=>a+b.amount,0),1), 'DPD 1–89 monitoring', 'kpi-stripe-amber', 'eye')}
+        </div>
+        <div class="${cardClass('p-4 overflow-x-auto')}">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm">Loan Portfolio Register (No Auto-Approval / Human Review Only)</h3>
+            <button onclick="downloadCSV('loan_book.csv', [['ID','Borrower','Segment','Amount','Rate','DPD','Status'], ...DEMO_DATA.loans.map(l=>[l.id,l.borrower,l.segment,l.amount,l.rate,l.dpd,l.status])])" class="px-3 py-1 rounded-lg text-xs font-semibold bg-royal-500 text-white">Export CSV</button>
+          </div>
+          <table class="w-full text-xs">
+            <thead class="text-left text-slate-500 border-b border-slate-200 dark:border-navy-700"><tr><th class="py-2">ID</th><th>Borrower</th><th>Segment</th><th>Exposure</th><th>Rate</th><th>DPD</th><th>Score</th><th>Status</th></tr></thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-navy-800">
+              ${DEMO_DATA.loans.map(l => {
+                const badge = l.dpd>=90 ? 'bg-rose-100 text-rose-700' : l.dpd>0 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700';
+                return `<tr><td class="py-2.5 font-mono">${l.id}</td><td class="font-semibold">${l.borrower}</td><td>${l.segment}</td><td>${fmtMoney(l.amount,1)}</td><td>${l.rate}%</td><td>${l.dpd}</td><td>${l.score}</td><td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${l.status}</span></td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // 10. CREDIT RISK ANALYSIS
+    function renderCreditRisk(mc) {
+      mc.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="${cardClass('p-5 space-y-3')}">
+            <h3 class="font-bold text-sm">Interactive Borrower Credit-Risk Scorecard</h3>
+            <p class="text-[11px] text-amber-600 dark:text-amber-300">Assists analysts only — never independently approves or rejects loans.</p>
+            <div class="space-y-2.5 text-xs">
+              <label class="block">Credit Bureau Score (300–900) <input id="crScore" type="number" value="720" min="300" max="900" oninput="calcCredit()" class="mt-1 w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+              <label class="block">DSCR (Debt Service Coverage) <input id="crDscr" type="number" value="1.45" step="0.05" oninput="calcCredit()" class="mt-1 w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+              <label class="block">Debt-to-Equity Ratio <input id="crDe" type="number" value="0.85" step="0.1" oninput="calcCredit()" class="mt-1 w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+              <label class="block">Exposure at Default (EAD) <input id="crEad" type="number" value="25" oninput="calcCredit()" class="mt-1 w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+              <label class="block">Loss Given Default (LGD %) <input id="crLgd" type="number" value="40" oninput="calcCredit()" class="mt-1 w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" /></label>
+            </div>
+          </div>
+          <div class="${cardClass('p-5 flex flex-col justify-between gap-4')}">
+            <div id="crOut"></div>
+            <div class="relative h-56"><canvas id="crChart"></canvas></div>
+          </div>
+        </div>
+      `;
+      calcCredit();
+    }
+    function calcCredit() {
+      destroyCharts();
+      const score = Math.min(900, Math.max(300, +document.getElementById('crScore').value || 650));
+      const dscr = +document.getElementById('crDscr').value || 1;
+      const de = +document.getElementById('crDe').value || 1;
+      const ead = +document.getElementById('crEad').value || 0;
+      const lgd = (+document.getElementById('crLgd').value || 0) / 100;
+      const pd = Math.max(0.4, Math.min(45, (900 - score) * 0.045 + (dscr < 1.25 ? 6 : 0) + (de > 2 ? 4 : 0)));
+      const el = ead * (pd / 100) * lgd;
+      const tier = pd < 3 ? ['Low Risk (Grade A)', 'emerald'] : pd < 10 ? ['Moderate (Grade B)', 'amber'] : ['Elevated (Grade C)', 'rose'];
+      document.getElementById('crOut').innerHTML = `
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-500/15"><div class="text-[10px] font-bold text-royal-600">Est. PD</div><div class="font-extrabold text-lg">${fmtRaw(pd,2)}%</div></div>
+          <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15"><div class="text-[10px] font-bold text-rose-600">Expected Loss</div><div class="font-extrabold text-lg">${fmtMoney(el,2)}</div></div>
+          <div class="p-3 rounded-xl bg-${tier[1]}-50 dark:bg-${tier[1]}-500/15"><div class="text-[10px] font-bold text-${tier[1]}-600">Tier</div><div class="font-extrabold text-xs mt-1">${tier[0]}</div></div>
+        </div>
+        <p class="text-[10px] text-slate-500 mt-2">Formula: EL = PD × LGD × EAD. Estimates are illustrative scorecard outputs.</p>`;
+      makeChart('crChart', { type: 'bar', data: { labels: ['Low PD Threshold', 'Computed PD %', 'High Risk Threshold'], datasets: [{ label: 'PD %', data: [3, +pd.toFixed(2), 15], backgroundColor: ['#10b981', tier[1]==='rose'?'#f43f5e':tier[1]==='amber'?'#f59e0b':'#2563eb', '#f43f5e'], borderRadius: 6 }] } });
+    }
+
+    // 11. FRAUD DETECTION
+    function renderFraud(mc) {
+      mc.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="${cardClass('p-4 lg:col-span-2 overflow-x-auto')}">
+            <h3 class="font-bold text-sm mb-3">Transaction Anomaly Queue</h3>
+            <table class="w-full text-xs">
+              <thead class="text-left text-slate-500 border-b border-slate-200 dark:border-navy-700"><tr><th class="py-2">TXN</th><th>Party</th><th>Amount</th><th>Risk Score</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-navy-800">
+                ${DEMO_DATA.transactions.map(t => {
+                  const badge = t.flag==='High Risk' ? 'bg-rose-100 text-rose-700' : t.flag==='Review' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700';
+                  return `<tr>
+                    <td class="py-2.5 font-mono">${t.id}</td>
+                    <td><div class="font-semibold">${t.party}</div><div class="text-[10px] text-slate-500">${t.reason}</div></td>
+                    <td>${fmtMoney(t.amount,2)}</td>
+                    <td><div class="flex items-center gap-1.5"><div class="w-14 h-2 rounded-full bg-slate-200 dark:bg-navy-700 overflow-hidden"><div class="h-full ${t.risk>75?'bg-rose-500':t.risk>40?'bg-amber-500':'bg-emerald-500'}" style="width:${t.risk}%"></div></div><span>${t.risk}</span></div></td>
+                    <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${t.flag}</span></td>
+                    <td><button onclick="openModal('Investigate ${t.id}', '<p class=\\'text-xs mb-2\\'><strong>Party:</strong> ${escHtml(t.party)}</p><p class=\\'text-xs mb-2\\'><strong>Trigger:</strong> ${escHtml(t.reason)}</p><p class=\\'text-xs text-amber-600\\'>Escalated to human compliance queue. Automated freezing disabled.</p>')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-royal-500 text-white">Inspect</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="${cardClass('p-4')}">
+            <h3 class="font-bold text-sm mb-3">Risk Score Distribution</h3>
+            <div class="relative h-64"><canvas id="frChart"></canvas></div>
+          </div>
+        </div>
+      `;
+      makeChart('frChart', { type: 'doughnut', data: { labels: ['Clear','Review','High Risk'], datasets: [{ data: [3,1,2], backgroundColor: ['#10b981','#f59e0b','#f43f5e'], borderWidth: 0 }] }, options: { cutout: '58%' } });
+    }
+
+    // 12. FINANCIAL FORECASTING
+    function renderForecasting(mc) {
+      mc.innerHTML = `
+        <div class="${cardClass('p-4 space-y-3')}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm">Revenue & Cash Flow Forecast (Illustrative Estimates)</h3>
+              <p class="text-[11px] text-slate-500">Adjust expected annual growth & uncertainty band to simulate FY2026–FY2028 projections.</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <label>Growth % <input id="fcG" type="range" min="2" max="28" value="14" oninput="drawForecast()" class="align-middle" /> <span id="fcGVal" class="font-bold">14%</span></label>
+              <label>Band ±% <input id="fcB" type="range" min="3" max="15" value="7" oninput="drawForecast()" class="align-middle" /> <span id="fcBVal" class="font-bold">7%</span></label>
+            </div>
+          </div>
+          <div class="relative h-72"><canvas id="fcChart"></canvas></div>
+        </div>
+      `;
+      drawForecast();
+    }
+    function drawForecast() {
+      destroyCharts();
+      const g = (+document.getElementById('fcG').value || 14) / 100;
+      const b = (+document.getElementById('fcB').value || 7) / 100;
+      document.getElementById('fcGVal').textContent = Math.round(g*100)+'%';
+      document.getElementById('fcBVal').textContent = Math.round(b*100)+'%';
+      const base = [462, 534, 613];
+      const f1 = base[2]*(1+g), f2 = f1*(1+g), f3 = f2*(1+g);
+      const mid = [...base, +f1.toFixed(1), +f2.toFixed(1), +f3.toFixed(1)];
+      const hi = [null, null, 613, +(f1*(1+b)).toFixed(1), +(f2*(1+b)).toFixed(1), +(f3*(1+b)).toFixed(1)];
+      const lo = [null, null, 613, +(f1*(1-b)).toFixed(1), +(f2*(1-b)).toFixed(1), +(f3*(1-b)).toFixed(1)];
+      makeChart('fcChart', { type: 'line', data: {
+        labels: ['FY2023','FY2024','FY2025','FY2026E','FY2027E','FY2028E'],
+        datasets: [
+          { label: 'Upper Confidence', data: hi, borderColor: '#10b981', borderDash: [4,4], tension: 0.3 },
+          { label: 'Central Forecast', data: mid, borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.12)', fill: true, tension: 0.3, borderWidth: 3 },
+          { label: 'Lower Confidence', data: lo, borderColor: '#f43f5e', borderDash: [4,4], tension: 0.3 }
+        ]
+      } });
+    }
+
+    // 13. FINANCIAL DOCUMENT INTELLIGENCE
+    function renderDocuments(mc) {
+      mc.innerHTML = `
+        <div class="${cardClass('p-4 overflow-x-auto')}">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-bold text-sm">Document Processing Queue (PDF / XLSX / CSV / DOCX)</h3>
+            <label class="px-3 py-1.5 rounded-lg text-xs font-bold bg-royal-500 text-white cursor-pointer hover:bg-royal-600">
+              Upload Document <input type="file" class="hidden" onchange="handleDocUpload(this)" />
+            </label>
+          </div>
+          <table class="w-full text-xs">
+            <thead class="text-left text-slate-500 border-b border-slate-200 dark:border-navy-700"><tr><th class="py-2">File</th><th>Type</th><th>FY</th><th>OCR</th><th>Extracted Entities</th><th>Status</th></tr></thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-navy-800">
+              ${DEMO_DATA.documents.map(d => `<tr>
+                <td class="py-2.5 font-semibold text-royal-600 dark:text-cyanx-400">${escHtml(d.name)}</td>
+                <td>${d.type}</td><td>${d.fy}</td><td>${d.ocr}</td>
+                <td><div class="flex flex-wrap gap-1">${d.entities.map(e=>`<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-navy-800 text-[10px]">${escHtml(e)}</span>`).join('')}</div></td>
+                <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${d.status==='Needs Review'?'bg-amber-100 text-amber-700':'bg-emerald-100 text-emerald-700'}">${d.status}</span></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    function handleDocUpload(inp) {
+      const f = inp.files?.[0];
+      if (!f) return;
+      DEMO_DATA.documents.unshift({ id: 'DOC-' + (DEMO_DATA.documents.length+1), name: f.name, type: f.name.split('.').pop().toUpperCase(), fy: 'FY2026', pages: 1, ocr: 'Queued (Demo)', status: 'Uploaded', entities: [`Size: ${Math.round(f.size/1024)} KB`] });
+      showToast(`Registered ${f.name} in local session queue`, 'success');
+      renderPage();
+    }
+
+    // 14. FINANCIAL RAG ASSISTANT
+    function renderRAG(mc) {
+      const results = state.ragResults.length ? state.ragResults : DEMO_DATA.ragChunks;
+      mc.innerHTML = `
+        <div class="${cardClass('p-4 space-y-4')}">
+          <div class="flex flex-wrap gap-2">
+            <input id="ragQ" type="text" placeholder="Try: revenue, cash flow, risk, debt..." onkeydown="if(event.key==='Enter') runRAG()" class="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-navy-800 border border-slate-200 dark:border-navy-700" />
+            <button onclick="runRAG()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-violet-500 to-cyanx-500 text-white">Hybrid Search + Rerank</button>
+          </div>
+          <div class="text-[11px] text-slate-500 flex flex-wrap gap-2">
+            <span class="px-2 py-0.5 rounded bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300 font-semibold">BM25 + Semantic Simulation</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 font-semibold">Page-Level Source Citations</span>
+          </div>
+          <div class="space-y-3">
+            ${results.map(c => `<div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200 dark:border-navy-700">
+              <div class="flex items-center justify-between gap-2 text-[11px] mb-1">
+                <span class="font-bold text-royal-600 dark:text-cyanx-400">${c.doc} • Page ${c.page}</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">Rerank Score: ${c.score}</span>
+              </div>
+              <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">${escHtml(c.text)}</p>
+            </div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function runRAG() {
+      const q = (document.getElementById('ragQ')?.value || '').trim().toLowerCase();
+      if (!q) { state.ragResults = DEMO_DATA.ragChunks; }
+      else {
+        state.ragResults = DEMO_DATA.ragChunks.filter(c => c.text.toLowerCase().includes(q) || c.topic.includes(q));
+        if (!state.ragResults.length) { showToast('No verified document chunk matched that query', 'warn'); state.ragResults = []; renderPage(); return; }
+      }
+      renderPage();
+    }
+
+    // 15. AI FINANCIAL AGENTS
+    function renderAgents(mc) {
+      mc.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs text-slate-500">10-agent LangGraph-style architecture. Sensitive financial decisions require explicit human approval.</p>
+          <button onclick="runAgentPipeline()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-royal-500 to-violet-600 text-white shadow">Run 10-Agent Pipeline</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          ${DEMO_DATA.agents.map(a => `<div class="${cardClass('p-3.5 card-hover kpi-stripe-' + (a.color==='blue'?'blue':a.color==='cyan'?'cyan':a.color==='emerald'?'emerald':a.color==='violet'?'violet':a.color==='amber'?'amber':a.color==='rose'?'rose':a.color==='indigo'?'indigo':a.color==='teal'?'teal':a.color==='sky'?'sky':'pink'))}">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Agent #${a.id}</div>
+            <div class="font-bold text-xs mt-1 text-slate-900 dark:text-white">${a.name}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${a.role}</div>
+            <div class="mt-2 flex flex-wrap gap-1">
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-navy-800 text-[10px] font-semibold">${a.status}</span>
+              ${a.humanGate ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Human Gate</span>` : ''}
+            </div>
+          </div>`).join('')}
+        </div>
+        <div class="${cardClass('p-4')}">
+          <h3 class="font-bold text-sm mb-2">Execution Log</h3>
+          <div class="bg-navy-950 text-emerald-300 font-mono text-[11px] p-3 rounded-xl space-y-1 max-h-48 overflow-y-auto scrollbar-thin">
+            ${state.agentRunLog.map(l => `<div>&gt; ${escHtml(l)}</div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function runAgentPipeline() {
+      const ts = new Date().toTimeString().slice(0,8);
+      state.agentRunLog.unshift(`[${ts}] Pipeline verified: 10/10 agents checked • No irreversible actions executed (human approval gates intact).`);
+      showToast('Simulated 10-agent pipeline run complete', 'success');
+      renderPage();
+    }
+
+    // 16. WORKFLOW AUTOMATION
+    function renderAutomation(mc) {
+      mc.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${DEMO_DATA.workflows.map(w => `<div class="${cardClass('p-4 card-hover')}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold text-cyanx-600 dark:text-cyanx-400 uppercase">${w.id} • Trigger: ${w.trigger}</div>
+              <h3 class="font-bold text-sm mt-0.5">${w.name}</h3>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${w.status==='Success'?'bg-emerald-100 text-emerald-700':w.status==='Awaiting Approval'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-700'}">${w.status}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 mt-3">
+            ${w.steps.map((st,i) => `<span class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-blue-50 dark:bg-navy-800 text-royal-600 dark:text-cyanx-300">${st}</span>${i<w.steps.length-1?'<span class="text-slate-400 text-xs">→</span>':''}`).join('')}
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 dark:border-navy-800 flex items-center justify-between text-[11px] text-slate-500">
+            <span>Last run: ${w.lastRun}</span>
+            <button onclick="showToast('Triggered simulated run for ${w.id}','success')" class="px-3 py-1 rounded-lg font-bold bg-royal-500 text-white">Trigger Run</button>
+          </div>
+        </div>`).join('')}
+      </div>`;
+    }
+
+    // 17. REPORT GENERATOR
+    function renderReports(mc) {
+      const types = ['Company Financial Analysis','Investment Research Brief','Annual Report Summary','Financial Risk Assessment','Banking Performance','Credit Risk Memo','Fraud Investigation Support','Financial Forecast Pack','Portfolio Analysis'];
+      mc.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        ${types.map((t,i) => `<div class="${cardClass('p-4 card-hover flex flex-col justify-between gap-3')}">
+          <div>
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-xs mb-2" style="background:${['#2563eb','#06b6d4','#10b981','#8b5cf6','#f59e0b','#f43f5e','#6366f1','#14b8a6','#ec4899'][i%9]}">R${i+1}</div>
+            <h3 class="font-bold text-sm">${t}</h3>
+            <p class="text-[11px] text-slate-500 mt-1">Includes KPI tables, formula notes, source references & disclaimer.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="exportReportSample('${t.replace(/'/g,"\\'")}')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-royal-500 text-white">Export CSV</button>
+            <button onclick="window.print()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-800">Print</button>
+          </div>
+        </div>`).join('')}
+      </div>`;
+    }
+    function exportReportSample(title) {
+      const s = state.statementEdits.FY2025;
+      const r = computeRatios(s, state.statementEdits.FY2024);
+      downloadCSV(`${title.toLowerCase().replace(/\s+/g,'_')}.csv`, [
+        ['Report', title], ['Entity', DEMO_DATA.company], ['Year', 'FY2025'],
+        ['Revenue', s.revenue], ['Net Profit', r.pat], ['Net Margin %', fmtRaw(r.netMargin)],
+        ['ROE %', fmtRaw(r.roe)], ['Debt-to-Equity', fmtRaw(r.debtToEquity)], ['Current Ratio', fmtRaw(r.currentRatio)]
+      ]);
+    }
+
+    // 18. DATA MANAGEMENT
+    function renderDataMgmt(mc) {
+      mc.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="${cardClass('p-5 space-y-3')}">
+            <h3 class="font-bold text-sm">Dataset Controls</h3>
+            <p class="text-xs text-slate-500">Current dataset: <strong>${state.useDemo ? 'Synthetic Demo Data (Active)' : 'Cleared (Empty)'}</strong></p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="restoreDemoData()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">Restore Synthetic Demo</button>
+              <button onclick="clearDemoData()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">Remove Demo Data</button>
+              <label class="px-4 py-2 rounded-xl text-xs font-bold bg-royal-500 text-white cursor-pointer">
+                Import CSV <input type="file" accept=".csv" class="hidden" onchange="importCSV(this)" />
+              </label>
+            </div>
+          </div>
+          <div class="${cardClass('p-5 space-y-2 text-xs')}">
+            <h3 class="font-bold text-sm">Data Lineage & Validation Metadata</h3>
+            <div>Source Type: <span class="font-semibold">Synthetic Demonstration Dataset</span></div>
+            <div>Reporting Periods: <span class="font-semibold">FY2023, FY2024, FY2025 (Clearly Separated)</span></div>
+            <div>Active Currency: <span class="font-semibold">${state.currency} (${CURRENCY[state.currency].unit})</span></div>
+            <div>Imported Custom Rows: <span class="font-semibold">${state.customRows.length}</span></div>
+          </div>
+        </div>
+      `;
+    }
+    function importCSV(inp) {
+      const f = inp.files?.[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || '').split(/\r?\n/).filter(Boolean);
+        state.customRows = lines;
+        showToast(`Parsed ${lines.length} rows from ${f.name}`, 'success');
+        renderPage();
+      };
+      reader.readAsText(f);
+    }
+
+    // 19. LEARNING CENTRE
+    function renderLearning(mc) {
+      const done = DEMO_DATA.curriculum.filter(c=>c.done).length;
+      const pct = Math.round(done / DEMO_DATA.curriculum.length * 100);
+      mc.innerHTML = `
+        <div class="rounded-2xl p-5 bg-gradient-to-r from-violet-600 via-royal-600 to-cyanx-500 text-white flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase text-cyanx-200">Neural Nexus AI • 16-Week Certification Program</div>
+            <h2 class="text-xl font-extrabold mt-0.5">AI Financial Assistant & Financial Intelligence Engineering</h2>
+          </div>
+          <div class="text-right">
+            <div class="text-2xl font-extrabold">${pct}%</div>
+            <div class="text-xs text-blue-100">${done} / ${DEMO_DATA.curriculum.length} Modules Completed</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          ${DEMO_DATA.curriculum.map((c,i) => `<div class="${cardClass('p-4 flex items-center justify-between gap-2 card-hover')}">
+            <div>
+              <div class="text-[10px] font-bold text-royal-600 dark:text-cyanx-400">${c.wk}</div>
+              <div class="font-bold text-xs mt-0.5">${c.mod}</div>
+              <div class="text-[10px] text-slate-500 mt-1">${c.score ? `Assessment: ${c.score}%` : 'Pending quiz'}</div>
+            </div>
+            <button onclick="DEMO_DATA.curriculum[${i}].done=!DEMO_DATA.curriculum[${i}].done; renderPage();" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${c.done?'bg-emerald-100 text-emerald-700':'bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300'}">${c.done?'Done':'Mark'}</button>
+          </div>`).join('')}
+        </div>
+        <div class="${cardClass('p-4')}">
+          <h3 class="font-bold text-sm mb-2">4 Capstone Project Tracks</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            ${['AI Investment Research Assistant','AI Banking & Credit Risk Assistant','AI Fraud Detection System','Enterprise Financial RAG Assistant'].map(t=>`<div class="p-3 rounded-xl bg-gradient-to-br from-slate-50 to-blue-50 dark:from-navy-800 dark:to-navy-800 border border-blue-200/60 dark:border-navy-700 font-semibold">${t}</div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 20. SECURITY & AUDIT
+    function renderSecurity(mc) {
+      mc.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          ${kpiCard('RBAC Roles', '4 Active', 'Admin, Instructor, Student, Pro', 'kpi-stripe-blue', 'users')}
+          ${kpiCard('Prompt Injection Guard', 'Enabled', '1 pattern blocked today', 'kpi-stripe-emerald', 'shield-check')}
+          ${kpiCard('PII Redaction', 'Active', 'Demo local sanitization', 'kpi-stripe-violet', 'eye-off')}
+          ${kpiCard('Compliance Note', 'Advisory', 'Requires independent audit', 'kpi-stripe-amber', 'file-check')}
+        </div>
+        <div class="${cardClass('p-4 overflow-x-auto')}">
+          <h3 class="font-bold text-sm mb-3">System & AI Audit Log</h3>
+          <table class="w-full text-xs">
+            <thead class="text-left text-slate-500 border-b border-slate-200 dark:border-navy-700"><tr><th class="py-2">Timestamp</th><th>Actor</th><th>Role</th><th>Action</th><th>Severity</th></tr></thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-navy-800">
+              ${DEMO_DATA.auditLogs.map(l => `<tr>
+                <td class="py-2.5 font-mono text-[11px]">${l.ts}</td><td class="font-semibold">${l.actor}</td><td>${l.role}</td><td>${l.action}</td>
+                <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.sev==='High'?'bg-rose-100 text-rose-700':l.sev==='Warning'?'bg-amber-100 text-amber-700':l.sev==='Success'?'bg-emerald-100 text-emerald-700':'bg-blue-100 text-blue-700'}">${l.sev}</span></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // 21. ADMINISTRATION
+    function renderAdmin(mc) {
+      mc.innerHTML = `<div class="${cardClass('p-4 overflow-x-auto')}">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-sm">User & Role Directory</h3>
+          <button onclick="showToast('Invite modal ready in enterprise backend deployment','info')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-royal-500 text-white">+ Add User</button>
+        </div>
+        <table class="w-full text-xs">
+          <thead class="text-left text-slate-500 border-b border-slate-200 dark:border-navy-700"><tr><th class="py-2">Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Seen</th></tr></thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-navy-800">
+            ${DEMO_DATA.users.map(u => `<tr>
+              <td class="py-2.5 font-bold">${u.name}</td><td class="text-slate-500">${u.email}</td><td>${u.role}</td>
+              <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status==='Active'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${u.status}</span></td>
+              <td>${u.lastSeen}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    }
+
+    // 22. SETTINGS
+    function renderSettings(mc) {
+      mc.innerHTML = `<div class="${cardClass('p-5 max-w-2xl space-y-4')}">
+        <h3 class="font-bold text-base">Application Preferences</h3>
+        <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-navy-800">
+          <div><div class="font-semibold text-sm">Appearance Theme</div><div class="text-xs text-slate-500">Switch between crisp Light and deep Navy Dark modes.</div></div>
+          <button onclick="toggleTheme()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-royal-500 text-white">${state.theme==='dark'?'Switch to Light':'Switch to Dark'}</button>
+        </div>
+        <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-navy-800">
+          <div><div class="font-semibold text-sm">Display Currency</div><div class="text-xs text-slate-500">Applies across KPI cards, charts & tables.</div></div>
+          <select onchange="changeCurrency(this.value)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-navy-700">
+            <option value="INR" ${state.currency==='INR'?'selected':''}>INR (₹ Cr)</option>
+            <option value="USD" ${state.currency==='USD'?'selected':''}>USD ($ M)</option>
+            <option value="EUR" ${state.currency==='EUR'?'selected':''}>EUR (€ M)</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between py-2">
+          <div><div class="font-semibold text-sm">Synthetic Demonstration Mode</div><div class="text-xs text-slate-500">Clear or restore illustrative company records.</div></div>
+          <button onclick="${state.useDemo?'clearDemoData()':'restoreDemoData()'}" class="px-4 py-1.5 rounded-lg text-xs font-bold ${state.useDemo?'bg-rose-600 text-white':'bg-emerald-600 text-white'}">${state.useDemo?'Clear Demo Data':'Restore Demo Data'}</button>
+        </div>
+      </div>`;
+    }
+
+    // INIT
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('currencySelect').value = state.currency;
+      applyTheme();
+      renderSidebar();
+      renderPage();
+    });
+  </script>
+</body>
+</html>
